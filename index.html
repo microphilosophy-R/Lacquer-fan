@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f0e7" />
+  <title>大漆浮韵 · 非遗漆扇交互体验</title>
+  <meta name="description" content="WebGL2 Lu-Jaffer analytic mathematical marbling & Lamb-Oseen vortex interactive Chinese lacquer fan studio." />
+  <link rel="icon" href="/seal.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/src/style.css" />
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden" data-i18n="skipLink">跳至主工作台</a>
+
+  <header class="studio-header">
+    <div class="brand-lockup">
+      <img src="/seal.svg" alt="" class="brand-seal" width="38" height="46" />
+      <div class="brand-text">
+        <h1 id="page-title" data-i18n="brandTitle">大漆浮韵</h1>
+        <p class="brand-subtitle" data-i18n="brandSubtitle">点漆成纹，入水成扇</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" id="btnSound" class="tool-pill" aria-pressed="false">
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span data-i18n="sound">音效</span>
+      </button>
+      <button type="button" id="btnLang" class="tool-pill" aria-label="Switch to English">EN</button>
+      <button type="button" id="btnFullscreen" class="tool-pill" aria-label="全屏" title="全屏" data-i18n="fullscreen">全屏</button>
+      <details class="craft-notes">
+        <summary class="tool-pill" data-i18n="craftNotes">工艺说明</summary>
+        <div class="craft-popover">
+          <ol class="craft-steps">
+            <li data-i18n="craftStep1">闭式保面积点彩：基于 Lu-Jaffer 闭式保面积同胚算法，在深色陶盆水面解析逆向追踪每一滴大漆，色界锐利不发糊。</li>
+            <li data-i18n="craftStep2">拨纹与涡流：支持竹签细拨、五齿竹梳、Lamb-Oseen 粘性旋涡与荡水波纹，多次操作仍保持清晰轮廓。</li>
+            <li data-i18n="craftStep3">水转印浸染：选择扇形、入水手法与深度后点击“开始浸染”。扇面扫过处按真实轮廓消耗漆膜，可多次复染叠加。</li>
+            <li data-i18n="craftStep4">钤印存珍：加盖朱文印章落款，一键导出 1536px 高清宣纸装裱成品图。</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content" class="studio-main">
+    <div class="stage-grid">
+      <section class="stage-bench basin-stage" aria-labelledby="basin-heading">
+        <div class="stage-head">
+          <div class="stage-title-row">
+            <h2 id="basin-heading" data-i18n="basinHeading">一 · 调漆水盆</h2>
+            <span class="stage-hint" id="waterHint">点击水面滴入大漆</span>
+          </div>
+          <div class="preset-strip" role="group" aria-label="Presets">
+            <button type="button" class="preset-btn" data-preset="landscape" aria-pressed="true" data-i18n="presetLandscape">千里江山</button>
+            <button type="button" class="preset-btn" data-preset="sunset" aria-pressed="false" data-i18n="presetSunset">丹霞落日</button>
+            <button type="button" class="preset-btn" data-preset="ink" aria-pressed="false" data-i18n="presetInk">水墨烟雨</button>
+            <button type="button" class="preset-btn" data-preset="porcelain" aria-pressed="false" data-i18n="presetPorcelain">青花瓷韵</button>
+          </div>
+        </div>
+
+        <div class="vessel-wrap">
+          <div class="basin-vessel">
+            <canvas id="waterCanvas" width="1024" height="1024" aria-label="Marbling basin canvas"></canvas>
+            <canvas id="waterOverlayCanvas" width="1024" height="1024" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" id="btnUndo" class="btn-subtle" disabled data-i18n="undo">撤销</button>
+          <button type="button" id="btnRedo" class="btn-subtle" disabled data-i18n="redo">重做</button>
+          <button type="button" id="btnRandomDrop" class="btn-subtle" data-i18n="randomDrop">随机点漆</button>
+          <button type="button" id="btnClearWater" class="btn-subtle" data-i18n="clearWater">换一盆清水</button>
+        </div>
+      </section>
+
+      <section class="stage-bench fan-stage" aria-labelledby="fan-heading">
+        <div class="stage-head">
+          <div class="stage-title-row">
+            <h2 id="fan-heading" data-i18n="fanHeading">二 · 扇面浸染</h2>
+            <span class="stage-hint" id="fanHint">素面待染</span>
+          </div>
+          <div class="dip-meta">
+            <span data-i18n="dippedPrefix">已浸染</span>
+            <strong id="dipCount">0</strong>
+            <span data-i18n="dippedSuffix">次</span>
+          </div>
+        </div>
+
+        <div class="vessel-wrap">
+          <div class="fan-mat">
+            <canvas id="fanCanvas" width="1024" height="1024" aria-label="Lacquer fan preview canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="stage-actions fan-actions">
+          <button type="button" id="btnDip" class="btn-primary" data-i18n="dipButton">开始浸染</button>
+          <button type="button" id="btnClearFan" class="btn-subtle" data-i18n="clearFan">换一把素扇</button>
+          <button type="button" id="btnSave" class="btn-subtle" data-i18n="savePng">保存高清扇面</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="console-panel" aria-label="Craft controls">
+      <div class="console-col">
+        <h3 class="console-heading" data-i18n="colWater">水面技法</h3>
+
+        <div class="control-block">
+          <span class="control-label" id="mode-label" data-i18n="modeLabel">笔触工具</span>
+          <div class="seg-group" role="group" aria-labelledby="mode-label">
+            <button type="button" class="seg-btn" data-mode="drop" aria-pressed="true" data-i18n="modeDrop">滴漆</button>
+            <button type="button" class="seg-btn" data-mode="stir" aria-pressed="false" data-i18n="modeStir">竹签细拨</button>
+            <button type="button" class="seg-btn" data-mode="comb" aria-pressed="false" data-i18n="modeComb">竹梳排拨</button>
+            <button type="button" class="seg-btn" data-mode="swirl" aria-pressed="false" data-i18n="modeSwirl">旋涡轻搅</button>
+            <button type="button" class="seg-btn" data-mode="wave" aria-pressed="false" data-i18n="modeWave">荡水波纹</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="slider-header">
+            <label for="dropSize" class="control-label" data-i18n="dropSizeLabel">漆滴半径</label>
+            <output id="dropSizeValue" for="dropSize" class="slider-readout">42 px</output>
+          </div>
+          <input type="range" id="dropSize" min="18" max="72" value="42" />
+        </div>
+
+        <div class="control-block">
+          <div class="slider-header">
+            <span class="control-label" id="palette-label" data-i18n="paletteLabel">传统矿物色</span>
+            <span id="activePigmentName" class="pigment-readout">石青 · 矿物质青蓝</span>
+          </div>
+          <div class="palette-grid" id="palette" role="group" aria-labelledby="palette-label"></div>
+        </div>
+      </div>
+
+      <div class="console-col">
+        <h3 class="console-heading" data-i18n="colFan">扇面与入水</h3>
+
+        <div class="control-block">
+          <span class="control-label" id="shape-label" data-i18n="shapeLabel">扇面形制</span>
+          <div class="seg-group" role="group" aria-labelledby="shape-label">
+            <button type="button" class="seg-btn" data-shape="round" aria-pressed="true" data-i18n="shapeRound">团扇</button>
+            <button type="button" class="seg-btn" data-shape="fold" aria-pressed="false" data-i18n="shapeFold">折扇</button>
+            <button type="button" class="seg-btn" data-shape="begonia" aria-pressed="false" data-i18n="shapeBegonia">海棠扇</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <span class="control-label" id="dip-label" data-i18n="dipLabel">入水手法</span>
+          <div class="seg-group" role="group" aria-labelledby="dip-label">
+            <button type="button" class="seg-btn" data-dip="straight" aria-pressed="true" data-i18n="dipStraight">直入直出</button>
+            <button type="button" class="seg-btn" data-dip="sway" aria-pressed="false" data-i18n="dipSway">Z字轻摇</button>
+            <button type="button" class="seg-btn" data-dip="rotate" aria-pressed="false" data-i18n="dipRotate">旋转入水</button>
+            <button type="button" class="seg-btn" data-dip="diagonal" aria-pressed="false" data-i18n="dipDiagonal">斜角入水</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="slider-header">
+            <label for="dipDepth" class="control-label" data-i18n="dipDepthLabel">入水深度</label>
+            <output id="dipDepthValue" for="dipDepth" class="slider-readout">100% 全浸</output>
+          </div>
+          <input type="range" id="dipDepth" min="35" max="100" value="100" />
+        </div>
+      </div>
+
+      <div class="console-col">
+        <h3 class="console-heading" data-i18n="colSeal">落款印章</h3>
+
+        <div class="control-block">
+          <span class="control-label" id="seal-label" data-i18n="sealLabel">朱文印款</span>
+          <div class="seg-group" role="group" aria-labelledby="seal-label">
+            <button type="button" class="seg-btn" data-seal="none" aria-pressed="false" data-i18n="sealNone">无印</button>
+            <button type="button" class="seg-btn" data-seal="清风" aria-pressed="false">清风</button>
+            <button type="button" class="seg-btn" data-seal="漆韵" aria-pressed="true">漆韵</button>
+            <button type="button" class="seg-btn" data-seal="云水" aria-pressed="false">云水</button>
+            <button type="button" class="seg-btn" data-seal="自在" aria-pressed="false">自在</button>
+          </div>
+        </div>
+
+        <p class="craft-tip" data-i18n="craftTip">
+          多次入水可叠加通透层次。仅扇面实际浸入区域会粘走水面漆膜，扇外余漆完整留存，便于继续创作或换扇复染。
+        </p>
+
+        <div class="shortcut-note">
+          <span data-i18n="shortcuts">快捷键：Ctrl + Z 撤销，Ctrl + Shift + Z 重做</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span data-i18n="footerText">Lu-Jaffer 闭式保面积同胚 · Lamb-Oseen 粘性涡流 · 水转印浸染与漆膜消耗 · 1024px 解析超采样</span>
+  </footer>
+
+  <div id="srAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
