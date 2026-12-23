@@ -184,7 +184,7 @@ function renderSeal(ctx: CanvasRenderingContext2D, text: SealText, shape: FanSha
   ctx.strokeRect(-size / 2 + 5.6, -size / 2 + 5.6, size - 11.2, size - 11.2)
 
   ctx.fillStyle = '#f8f2e8'
-  ctx.font = '700 26px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif'
+  ctx.font = '700 26px "Noto Serif SC", "Source Han Serif SC", "Songti SC", "PingFang SC", "Microsoft YaHei", Georgia, serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   const chars = Array.from(text)
