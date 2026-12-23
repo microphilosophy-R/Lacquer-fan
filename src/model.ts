@@ -86,6 +86,8 @@ export interface AppState {
   dipDepth: number
   seal: SealText
   dipCount: number
+  hasDipped: boolean
+  activePreset: PresetId
   isDipping: boolean
   isPointerDown: boolean
   pointerInside: boolean

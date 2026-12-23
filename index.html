@@ -23,21 +23,25 @@
       <h1 id="page-title" data-i18n="brandTitle">大漆浮韵</h1>
     </div>
 
-    <nav class="step-nav" aria-label="Craft steps">
-      <button type="button" class="step-tab" data-step-btn="1" aria-current="step" data-i18n="navStep1">一 · 调漆</button>
-      <button type="button" class="step-tab" data-step-btn="2" data-i18n="navStep2">二 · 择扇</button>
-      <button type="button" class="step-tab" data-step-btn="3" data-i18n="navStep3">三 · 浸染</button>
+    <nav class="step-nav" aria-label="Craft progress">
+      <span class="step-tab" data-step-indicator="1" aria-current="step" data-i18n="navStep1">一 · 调漆</span>
+      <span class="step-tab" data-step-indicator="2" data-i18n="navStep2">二 · 择扇</span>
+      <span class="step-tab" data-step-indicator="3" data-i18n="navStep3">三 · 浸染</span>
     </nav>
 
     <div class="header-actions">
-      <button type="button" id="btnSound" class="tool-pill" aria-pressed="false">
-        <span class="sound-dot" aria-hidden="true"></span>
-        <span data-i18n="sound">音效</span>
+      <button type="button" id="btnSound" class="icon-btn" aria-pressed="false" aria-label="音效" title="音效">
+        <i id="iconSound" aria-hidden="true"></i>
       </button>
-      <button type="button" id="btnLang" class="tool-pill" aria-label="Switch to English">EN</button>
-      <button type="button" id="btnFullscreen" class="tool-pill pill-icon" aria-label="全屏" title="全屏" data-i18n="fullscreen">全屏</button>
+      <span class="header-divider" aria-hidden="true"></span>
+      <button type="button" id="btnLang" class="icon-btn lang-btn" aria-label="Switch to English">EN</button>
+      <button type="button" id="btnFullscreen" class="icon-btn hide-narrow" aria-label="全屏" title="全屏">
+        <i id="iconFullscreen" aria-hidden="true"></i>
+      </button>
       <details class="craft-notes">
-        <summary class="tool-pill" data-i18n="craftNotes">工艺说明</summary>
+        <summary class="icon-btn" id="btnHelp" aria-label="工艺说明" title="工艺说明">
+          <i id="iconHelp" aria-hidden="true"></i>
+        </summary>
         <div class="craft-popover">
           <ol class="craft-steps">
             <li data-i18n="craftStep1">第一步 · 调漆：在深色陶盆使用滴管、竹签、竹梳、旋棒与波板创作流纹，Lu-Jaffer 闭式同胚算法确保边缘锐利不发糊。</li>
@@ -49,10 +53,10 @@
     </div>
   </header>
 
-  <main id="desk" data-step="1">
-    <!-- 左侧上下文面板 -->
+  <main id="desk" data-step="1" data-dipped="false">
+    <!-- 左侧上下文面板（窄屏自动置于最上方，标题和预设一目了然） -->
     <aside id="desk-left" aria-label="Step options">
-      <!-- 第一步：色卡、预设与漆滴半径 -->
+      <!-- 第一步：标题 + 预设 -->
       <section class="step-panel" data-step-panel="1">
         <div class="eyebrow" data-i18n="step1Eyebrow">第 01 / 03 步</div>
         <h2 class="step-heading" data-i18n="step1Heading">调漆成纹</h2>
@@ -65,22 +69,6 @@
             <button type="button" class="preset-btn" data-preset="ink" aria-pressed="false" data-i18n="presetInk">水墨烟雨</button>
             <button type="button" class="preset-btn" data-preset="porcelain" aria-pressed="false" data-i18n="presetPorcelain">青花瓷韵</button>
           </div>
-        </div>
-
-        <div class="panel-group">
-          <div class="panel-label-row">
-            <span class="panel-label" id="palette-label" data-i18n="paletteLabel">传统矿物色</span>
-            <span id="activePigmentName" class="pigment-readout">石青 · 矿物质青蓝</span>
-          </div>
-          <div class="palette-grid" id="palette" role="group" aria-labelledby="palette-label"></div>
-        </div>
-
-        <div class="panel-group">
-          <div class="panel-label-row">
-            <label for="dropSize" class="panel-label" data-i18n="dropSizeLabel">漆滴半径</label>
-            <output id="dropSizeValue" for="dropSize" class="slider-readout">42 px</output>
-          </div>
-          <input type="range" id="dropSize" min="18" max="72" value="42" />
         </div>
       </section>
 
@@ -106,21 +94,16 @@
         </div>
       </section>
 
-      <!-- 第三步：状态、入水深度与迷你水盆余漆缩略图 -->
+      <!-- 第三步：状态、入水深度与染前水纹缓存缩略图 -->
       <section class="step-panel" data-step-panel="3" hidden>
         <div class="eyebrow" data-i18n="step3Eyebrow">第 03 / 03 步</div>
         <h2 class="step-heading" data-i18n="step3Heading">入水成扇</h2>
 
         <div class="dip-status-row">
           <span id="fanHint" class="stage-hint">素面待染</span>
-          <div class="dip-meta">
-            <span data-i18n="dippedPrefix">已浸染</span>
-            <strong id="dipCount">0</strong>
-            <span data-i18n="dippedSuffix">次</span>
-          </div>
         </div>
 
-        <div class="panel-group">
+        <div class="panel-group" id="depthControlGroup">
           <div class="panel-label-row">
             <label for="dipDepth" class="panel-label" data-i18n="dipDepthLabel">入水深度</label>
             <output id="dipDepthValue" for="dipDepth" class="slider-readout">100% 全浸</output>
@@ -128,19 +111,19 @@
           <input type="range" id="dipDepth" min="35" max="100" value="100" />
         </div>
 
-        <button type="button" id="miniBasinBtn" class="mini-basin-btn" title="回盆补漆">
+        <button type="button" id="miniBasinBtn" class="mini-basin-btn" title="返回补漆">
           <span class="mini-basin-ring">
             <canvas id="miniWaterCanvas" width="256" height="256" aria-hidden="true"></canvas>
           </span>
           <span class="mini-basin-copy">
-            <strong data-i18n="miniBasinLabel">水盆余漆</strong>
-            <span data-i18n="miniBasinAction">点此补漆</span>
+            <strong data-i18n="miniBasinLabel">染前水纹缓存</strong>
+            <span data-i18n="miniBasinAction">点此返回补漆</span>
           </span>
         </button>
       </section>
     </aside>
 
-    <!-- 中央唯一焦点画布（第一步显示水盆，第二、三步显示扇子） -->
+    <!-- 中央唯一焦点画布 -->
     <section id="stage-anchor" aria-label="Focal canvas">
       <div id="basin-stage-wrap" class="stage-layer active">
         <div class="basin-vessel">
@@ -161,26 +144,47 @@
 
     <!-- 右侧可视化工具架（移动端位于画布下方） -->
     <aside id="desk-right" aria-label="Visual craft rack">
-      <!-- 第一步：5 把可视化调漆工具 -->
+      <!-- 第一步：5 把无边框调漆工具 + 滴管色盘浮层 -->
       <div class="rack-panel" data-rack-panel="1">
         <div class="rack-title" data-i18n="rackToolsLabel">调漆工具</div>
-        <div id="tool-rack" class="tool-rack" role="group" aria-label="Marbling tools"></div>
+
+        <div class="tool-rack-anchor">
+          <div id="dropper-popover" class="dropper-popover" role="dialog" aria-label="Mineral pigments and drop radius" hidden>
+            <div class="popover-head">
+              <span id="activePigmentName" class="pigment-readout">石青 · 矿物质青蓝</span>
+              <button type="button" id="btnClosePopover" class="icon-btn popover-close" aria-label="收起">
+                <i id="iconClosePopover" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="palette-grid" id="palette" role="group" aria-label="Mineral pigments"></div>
+            <div class="popover-slider">
+              <div class="panel-label-row">
+                <label for="dropSize" class="panel-label" data-i18n="dropSizeLabel">漆滴半径</label>
+                <output id="dropSizeValue" for="dropSize" class="slider-readout">42 px</output>
+              </div>
+              <input type="range" id="dropSize" min="18" max="72" value="42" />
+            </div>
+          </div>
+
+          <div id="tool-rack" class="tool-rack" role="group" aria-label="Marbling tools"></div>
+        </div>
+        <div class="rack-subhint" data-i18n="dropperColorHint">点击滴管选色</div>
       </div>
 
-      <!-- 第二步：3 种带微动效扇形卡片 -->
+      <!-- 第二步：3 种无边框悬浮扇形（与第一步调漆工具设计语言统一） -->
       <div class="rack-panel" data-rack-panel="2" hidden>
         <div class="rack-title" data-i18n="rackFansLabel">扇面形制</div>
         <div id="fan-rack" class="fan-rack" role="group" aria-label="Fan silhouettes"></div>
       </div>
 
-      <!-- 第三步：4 种带动态轨迹和效果示例的入水手法卡 -->
+      <!-- 第三步：4 种带动态轨迹与预期效果的入水手法卡 -->
       <div class="rack-panel" data-rack-panel="3" hidden>
         <div class="rack-title" data-i18n="rackDipsLabel">入水手法</div>
         <div id="dip-rack" class="dip-rack" role="group" aria-label="Dipping techniques"></div>
       </div>
     </aside>
 
-    <!-- 底部悬浮操作栏（随步骤切换） -->
+    <!-- 底部悬浮操作栏（严格单向流转） -->
     <div id="action-bar" role="toolbar" aria-label="Step actions">
       <div class="action-group" data-actions="1">
         <button type="button" id="btnUndo" class="bar-btn" disabled data-i18n="undo">撤销</button>
@@ -197,13 +201,20 @@
         <button type="button" id="btnStep2Next" class="bar-btn bar-primary" data-i18n="nextToDip">下一步 · 浸染 →</button>
       </div>
 
-      <div class="action-group" data-actions="3" hidden>
+      <!-- 第三步：浸染前 -->
+      <div class="action-group" data-actions="3-pre" hidden>
         <button type="button" id="btnStep3Back" class="bar-btn" data-i18n="backToFan">← 择扇</button>
-        <button type="button" id="btnBackToBasin" class="bar-btn" data-i18n="backToBasin">回盆补漆</button>
-        <button type="button" id="btnClearFan" class="bar-btn" data-i18n="clearFan">换素扇</button>
+        <button type="button" id="btnBackToBasin" class="bar-btn" data-i18n="backToBasin">返回补漆</button>
         <span class="bar-divider" aria-hidden="true"></span>
         <button type="button" id="btnDip" class="bar-btn bar-primary" data-i18n="dipButton">开始浸染</button>
-        <button type="button" id="btnSave" class="bar-btn bar-save" data-i18n="savePng">保存 PNG</button>
+      </div>
+
+      <!-- 第三步：浸染完成后（成品展示态，提供缓存回退补漆与自动重置制作新扇） -->
+      <div class="action-group" data-actions="3-post" hidden>
+        <button type="button" id="btnReturnEdit" class="bar-btn" data-i18n="backToBasin">返回补漆</button>
+        <button type="button" id="btnNewCraft" class="bar-btn" data-i18n="newCraft">制作新扇</button>
+        <span class="bar-divider" aria-hidden="true"></span>
+        <button type="button" id="btnSave" class="bar-btn bar-primary" data-i18n="savePng">保存高清 PNG</button>
       </div>
     </div>
   </main>

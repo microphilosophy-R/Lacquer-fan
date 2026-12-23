@@ -1,17 +1,32 @@
 import { DIAG_ANGLE, HALF, SHAPE_IDS, SIZE, type DipStyle, type FanShape, type ToolMode } from './model.ts'
 import { FAN_BOUNDS } from './geometry.ts'
 
+export type HeaderIconName = 'wave' | 'mute' | 'expand' | 'shrink' | 'help' | 'close'
+
+const HEADER_ICON_PATHS: Record<HeaderIconName, string> = {
+  wave: 'M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4',
+  mute: 'M3 10v4m4-8v11m5-6v10m0-18v3m5 1v4m4-1v4M2 2l20 20',
+  expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  shrink: 'M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4',
+  help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9.5 9.25a2.55 2.55 0 1 1 4.1 2.05Q12 12.3 12 13.6M12 16.7h.01',
+  close: 'M5 5l14 14M19 5 5 19'
+}
+
+export function headerIcon(name: HeaderIconName): string {
+  return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${HEADER_ICON_PATHS[name]}" /></svg>`
+}
+
 // Vertical tactile tool illustrations inspired by traditional marbling & lacquer implements.
 export function toolSvg(mode: ToolMode): string {
   if (mode === 'drop') {
     return `<svg viewBox="0 0 64 168" aria-hidden="true">
-      <rect x="20" y="14" width="24" height="32" rx="12" fill="#7a4c3b" />
-      <rect x="24" y="18" width="6" height="22" rx="3" fill="#a26d59" opacity="0.55" />
-      <rect x="17" y="42" width="30" height="8" rx="3" fill="#c9a659" />
-      <path d="M24 50H40L37 122L32 138L27 122Z" fill="#f7f4ec" stroke="#6c6252" stroke-width="2" stroke-linejoin="round" />
-      <path d="M27 86H37L35 121L32 132L29 121Z" fill="var(--active-pigment, #285E74)" opacity="0.88" />
-      <rect x="28" y="54" width="3" height="60" rx="1.5" fill="#fffdf8" opacity="0.7" />
-      <path class="drop-bead" d="M32 142C32 142 39 152 39 157A7 7 0 1 1 25 157C25 152 32 142 32 142Z" fill="var(--active-pigment, #285E74)" stroke="#2b2620" stroke-opacity="0.18" stroke-width="1" />
+      <rect x="20" y="14" width="24" height="32" rx="12" fill="var(--active-pigment, #285E74)" stroke="#3e362c" stroke-opacity="0.35" stroke-width="1.4" />
+      <rect x="24" y="18" width="6" height="20" rx="3" fill="#fffdf8" opacity="0.38" />
+      <rect x="17" y="42" width="30" height="8" rx="3" fill="#c9a659" stroke="#6b5122" stroke-opacity="0.38" stroke-width="1" />
+      <path d="M24 50H40L37 122L32 138L27 122Z" fill="#f7f4ec" stroke="#6c6252" stroke-width="1.9" stroke-linejoin="round" />
+      <path d="M27 84H37L35 121L32 132L29 121Z" fill="var(--active-pigment, #285E74)" stroke="#3e362c" stroke-opacity="0.2" stroke-width="0.9" />
+      <rect x="28" y="54" width="3" height="60" rx="1.5" fill="#fffdf8" opacity="0.72" />
+      <path class="drop-bead" d="M32 142C32 142 39 152 39 157A7 7 0 1 1 25 157C25 152 32 142 32 142Z" fill="var(--active-pigment, #285E74)" stroke="#2b2620" stroke-opacity="0.28" stroke-width="1.1" />
     </svg>`
   }
   if (mode === 'stir') {

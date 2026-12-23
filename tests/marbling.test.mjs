@@ -73,6 +73,15 @@ test('OP_DIP depletes film inside dipped fan silhouette and preserves exterior',
   assert.equal(outside[3], 1)
 })
 
+test('restoring pre-dip snapshot regenerates undepleted lacquer film', () => {
+  const preDip = [createDropOp(0, 0, 0.92, azurite, 0)]
+  const afterDip = [...preDip, createDipOp(0, 0, 1.0, 1.0)]
+  assert.ok(Math.abs(traceWaterCPU(0, -0.125, afterDip)[3] - 0.14) < 1e-6)
+
+  const restored = preDip.map(op => ({ r0: [...op.r0], r1: [...op.r1] }))
+  assert.equal(traceWaterCPU(0, -0.125, restored)[3], 1)
+})
+
 test('all four presets generate valid ops and render visible pigment', () => {
   for (const preset of ['landscape', 'sunset', 'ink', 'porcelain']) {
     const ops = buildPresetOps(preset)

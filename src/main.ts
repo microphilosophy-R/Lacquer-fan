@@ -37,7 +37,7 @@ import {
 import { createMarblingGL } from './gl.ts'
 import { createPaperGrainCanvas, exportFanPng, renderFanToContext } from './fan.ts'
 import { createSoundFX } from './sound.ts'
-import { dipDemoSvg, drawDipGuidePreview, fanSvg, toolSvg } from './visuals.ts'
+import { dipDemoSvg, drawDipGuidePreview, fanSvg, headerIcon, toolSvg } from './visuals.ts'
 import {
   detectInitialLocale,
   dipDescKey,
@@ -55,6 +55,7 @@ function requireEl<T extends HTMLElement>(id: string): T {
 }
 
 const deskEl = requireEl<HTMLElement>('desk')
+const deskRightEl = requireEl<HTMLElement>('desk-right')
 const basinStageWrap = requireEl<HTMLElement>('basin-stage-wrap')
 const fanStageWrap = requireEl<HTMLElement>('fan-stage-wrap')
 const waterCanvas = requireEl<HTMLCanvasElement>('waterCanvas')
@@ -71,9 +72,10 @@ const fpCtx = fanPreviewOverlay.getContext('2d')!
 const waterHintEl = requireEl<HTMLElement>('waterHint')
 const dipStageCaptionEl = requireEl<HTMLElement>('dipStageCaption')
 const fanHintEl = requireEl<HTMLElement>('fanHint')
-const dipCountEl = requireEl<HTMLElement>('dipCount')
 const selectedFanNameEl = requireEl<HTMLElement>('selectedFanName')
 const selectedFanDescEl = requireEl<HTMLElement>('selectedFanDesc')
+const depthControlGroup = requireEl<HTMLElement>('depthControlGroup')
+const dropperPopover = requireEl<HTMLElement>('dropper-popover')
 const paletteEl = requireEl<HTMLElement>('palette')
 const activePigmentNameEl = requireEl<HTMLElement>('activePigmentName')
 const toolRackEl = requireEl<HTMLElement>('tool-rack')
@@ -84,21 +86,29 @@ const dropSizeValue = requireEl<HTMLOutputElement>('dropSizeValue')
 const dipDepthInput = requireEl<HTMLInputElement>('dipDepth')
 const dipDepthValue = requireEl<HTMLOutputElement>('dipDepthValue')
 
-const btnDip = requireEl<HTMLButtonElement>('btnDip')
+const iconSound = requireEl<HTMLElement>('iconSound')
+const iconFullscreen = requireEl<HTMLElement>('iconFullscreen')
+const iconHelp = requireEl<HTMLElement>('iconHelp')
+const iconClosePopover = requireEl<HTMLElement>('iconClosePopover')
+
+const btnSound = requireEl<HTMLButtonElement>('btnSound')
+const btnLang = requireEl<HTMLButtonElement>('btnLang')
+const btnFullscreen = requireEl<HTMLButtonElement>('btnFullscreen')
+const btnHelp = requireEl<HTMLElement>('btnHelp')
+const btnClosePopover = requireEl<HTMLButtonElement>('btnClosePopover')
 const btnUndo = requireEl<HTMLButtonElement>('btnUndo')
 const btnRedo = requireEl<HTMLButtonElement>('btnRedo')
 const btnRandomDrop = requireEl<HTMLButtonElement>('btnRandomDrop')
 const btnClearWater = requireEl<HTMLButtonElement>('btnClearWater')
-const btnClearFan = requireEl<HTMLButtonElement>('btnClearFan')
-const btnSave = requireEl<HTMLButtonElement>('btnSave')
-const btnSound = requireEl<HTMLButtonElement>('btnSound')
-const btnLang = requireEl<HTMLButtonElement>('btnLang')
-const btnFullscreen = requireEl<HTMLButtonElement>('btnFullscreen')
 const btnStep1Next = requireEl<HTMLButtonElement>('btnStep1Next')
 const btnStep2Back = requireEl<HTMLButtonElement>('btnStep2Back')
 const btnStep2Next = requireEl<HTMLButtonElement>('btnStep2Next')
 const btnStep3Back = requireEl<HTMLButtonElement>('btnStep3Back')
 const btnBackToBasin = requireEl<HTMLButtonElement>('btnBackToBasin')
+const btnDip = requireEl<HTMLButtonElement>('btnDip')
+const btnReturnEdit = requireEl<HTMLButtonElement>('btnReturnEdit')
+const btnNewCraft = requireEl<HTMLButtonElement>('btnNewCraft')
+const btnSave = requireEl<HTMLButtonElement>('btnSave')
 const miniBasinBtn = requireEl<HTMLButtonElement>('miniBasinBtn')
 const srAnnouncer = requireEl<HTMLElement>('srAnnouncer')
 
@@ -117,6 +127,7 @@ const glEngine = createMarblingGL(wCtx, flCtx)
 
 let ops: MarblingOp[] = []
 let hasBaseTex = false
+let preDipSnapshot: HistorySnapshot | null = null
 const undoStack: HistorySnapshot[] = []
 const redoStack: HistorySnapshot[] = []
 const ripples: Ripple[] = []
@@ -125,6 +136,7 @@ let overlayRafId = 0
 let guideRafId = 0
 let hoveredDipStyle: DipStyle | null = null
 let waveStart: { x: number; y: number } | null = null
+let dropperPopoverOpen = false
 
 const state: AppState = {
   step: 1,
@@ -136,6 +148,8 @@ const state: AppState = {
   dipDepth: 100,
   seal: '漆韵',
   dipCount: 0,
+  hasDipped: false,
+  activePreset: 'landscape',
   isDipping: false,
   isPointerDown: false,
   pointerInside: false,
@@ -177,6 +191,15 @@ const DIP_LABEL_KEYS: Record<DipStyle, MessageKey> = {
   diagonal: 'dipDiagonal'
 }
 
+// 初始化无边框图标
+iconHelp.innerHTML = headerIcon('help')
+iconClosePopover.innerHTML = headerIcon('close')
+
+function syncHeaderIcons(): void {
+  iconSound.innerHTML = headerIcon(state.soundEnabled ? 'wave' : 'mute')
+  iconFullscreen.innerHTML = headerIcon(document.fullscreenElement ? 'shrink' : 'expand')
+}
+
 function announce(text: string): void {
   srAnnouncer.textContent = ''
   requestAnimationFrame(() => {
@@ -195,9 +218,27 @@ function updateHistoryButtons(): void {
   btnRedo.disabled = state.isDipping || redoStack.length === 0
 }
 
+function setDropperPopoverOpen(open: boolean): void {
+  dropperPopoverOpen = open
+  dropperPopover.hidden = !open
+  const dropBtn = toolRackEl.querySelector<HTMLButtonElement>('[data-mode="drop"]')
+  if (dropBtn) {
+    dropBtn.setAttribute('aria-expanded', String(open))
+  }
+}
+
 function syncMiniBasin(): void {
   miniCtx.clearRect(0, 0, miniWaterCanvas.width, miniWaterCanvas.height)
   miniCtx.drawImage(waterCanvas, 0, 0, miniWaterCanvas.width, miniWaterCanvas.height)
+}
+
+function clearFanSurface(): void {
+  flCtx.clearRect(0, 0, SIZE, SIZE)
+  pdCtx.clearRect(0, 0, SIZE, SIZE)
+  state.dipCount = 0
+  state.hasDipped = false
+  deskEl.dataset.dipped = 'false'
+  renderFan(null)
 }
 
 function pushUndo(): void {
@@ -316,7 +357,9 @@ function renderWater(samples = 4): void {
   } else {
     renderWaterCPU()
   }
-  syncMiniBasin()
+  if (!state.hasDipped) {
+    syncMiniBasin()
+  }
 }
 
 function renderFan(scanProgress: number | null = null): void {
@@ -328,7 +371,7 @@ function renderFan(scanProgress: number | null = null): void {
 
 // ================= 第三步动态轨迹引导 =================
 function shouldShowDipGuide(): boolean {
-  return state.step === 3 && !state.isDipping && (state.dipCount === 0 || hoveredDipStyle !== null)
+  return state.step === 3 && !state.isDipping && !state.hasDipped
 }
 
 function stopGuideLoop(): void {
@@ -361,17 +404,41 @@ function syncGuideLoop(): void {
   }
 }
 
-// ================= 步骤切换（单画布统一心智） =================
+// ================= 单向步骤切换 =================
+function syncActionGroups(): void {
+  document.querySelectorAll<HTMLElement>('[data-actions]').forEach(el => {
+    const key = el.dataset.actions
+    if (state.step === 1) el.hidden = key !== '1'
+    else if (state.step === 2) el.hidden = key !== '2'
+    else el.hidden = state.hasDipped ? key !== '3-post' : key !== '3-pre'
+  })
+
+  // 染色完成后锁定入水参数，突出成品展示与“返回补漆 / 制作新扇 / 保存 PNG”
+  depthControlGroup.hidden = state.hasDipped
+  document.querySelectorAll<HTMLButtonElement>('.dip-card').forEach(btn => {
+    btn.disabled = state.hasDipped
+  })
+}
+
 function setStep(step: StepId): void {
   if (state.isDipping) return
   state.step = step
   deskEl.dataset.step = String(step)
+  deskEl.dataset.dipped = state.hasDipped ? 'true' : 'false'
 
-  document.querySelectorAll<HTMLButtonElement>('[data-step-btn]').forEach(btn => {
-    if (Number(btn.dataset.stepBtn) === step) {
-      btn.setAttribute('aria-current', 'step')
+  if (step !== 1) setDropperPopoverOpen(false)
+
+  document.querySelectorAll<HTMLElement>('[data-step-indicator]').forEach(el => {
+    const num = Number(el.dataset.stepIndicator)
+    if (num === step) {
+      el.setAttribute('aria-current', 'step')
+      el.removeAttribute('data-completed')
+    } else if (num < step) {
+      el.removeAttribute('aria-current')
+      el.setAttribute('data-completed', 'true')
     } else {
-      btn.removeAttribute('aria-current')
+      el.removeAttribute('aria-current')
+      el.removeAttribute('data-completed')
     }
   })
 
@@ -381,9 +448,8 @@ function setStep(step: StepId): void {
   document.querySelectorAll<HTMLElement>('[data-rack-panel]').forEach(el => {
     el.hidden = Number(el.dataset.rackPanel) !== step
   })
-  document.querySelectorAll<HTMLElement>('[data-actions]').forEach(el => {
-    el.hidden = Number(el.dataset.actions) !== step
-  })
+
+  syncActionGroups()
 
   const showBasin = step === 1
   basinStageWrap.classList.toggle('active', showBasin)
@@ -397,13 +463,41 @@ function setStep(step: StepId): void {
   } else {
     renderFan(null)
     if (step === 3) {
-      syncMiniBasin()
       syncGuideLoop()
     } else {
       stopGuideLoop()
     }
   }
   updateFanStatusHint()
+}
+
+// 缓存回退补漆：若已染色，清除扇子与消耗后的水面，读取染前缓存重新生成水面和素扇
+function returnToEditBasin(): void {
+  if (state.isDipping) return
+  if (state.hasDipped && preDipSnapshot) {
+    ops = cloneOps(preDipSnapshot.ops)
+    hasBaseTex = preDipSnapshot.hasBaseTex
+    preDipSnapshot = null
+    clearFanSurface()
+    renderWater(4)
+    announce(state.locale === 'zh' ? '已恢复染前水纹缓存并重置素扇' : 'Restored pre-dip water cache and blank fan')
+  }
+  setStep(1)
+}
+
+// 制作新扇：同时重置扇子与水盆至全新预设，回到第一步
+function startNewCraft(): void {
+  if (state.isDipping) return
+  preDipSnapshot = null
+  undoStack.length = 0
+  redoStack.length = 0
+  ripples.length = 0
+  clearFanSurface()
+  ops = buildPresetOps(state.activePreset)
+  hasBaseTex = false
+  updateHistoryButtons()
+  setStep(1)
+  announce(state.locale === 'zh' ? '已重置扇面与水盆，开始新作品' : 'Reset fan and basin for a new piece')
 }
 
 function triggerFanEntrance(shape: FanShape): void {
@@ -555,18 +649,20 @@ function renderOverlayFrame(): void {
   if (ripples.length > 0) scheduleOverlay()
 }
 
-// ================= 浸染动画 =================
+// ================= 单次浸染（含染前缓存快照） =================
 function startDipping(): void {
-  if (state.isDipping) return
-  if (state.step !== 3) setStep(3)
+  if (state.isDipping || state.hasDipped) return
   if (ops.length === 0 && !hasBaseTex) {
     fanHintEl.textContent = t(state.locale, 'fanEmptyWater')
     announce(t(state.locale, 'fanEmptyWater'))
     return
   }
 
+  // 在浸染前保存水纹缓存快照，用于“返回补漆”时无损还原
+  preDipSnapshot = { ops: cloneOps(ops), hasBaseTex }
+  syncMiniBasin()
+
   stopGuideLoop()
-  pushUndo()
   state.isDipping = true
   btnDip.disabled = true
   updateHistoryButtons()
@@ -614,30 +710,47 @@ function startDipping(): void {
       requestAnimationFrame(tick)
     } else {
       state.isDipping = false
-      state.dipCount += 1
+      state.dipCount = 1
+      state.hasDipped = true
+      deskEl.dataset.dipped = 'true'
       dipOverlayState = null
       btnDip.disabled = false
       updateHistoryButtons()
-      dipCountEl.textContent = String(state.dipCount)
+      syncActionGroups()
       updateFanStatusHint()
-      syncGuideLoop()
-      maybeBakeOverflow()
-      announce(state.locale === 'zh' ? `第 ${state.dipCount} 次浸染完成` : `Dip ${state.dipCount} complete`)
+      announce(t(state.locale, 'fanCompleted'))
     }
   }
 
   requestAnimationFrame(tick)
 }
 
-// ================= 构建可视化工具架 / 扇形架 / 手法架 =================
+// ================= 构建可视化工具架 / 无边框扇形架 / 动态手法架 =================
 for (const mode of TOOL_ORDER) {
   const btn = document.createElement('button')
   btn.type = 'button'
   btn.className = 'tool-card'
   btn.dataset.mode = mode
   btn.setAttribute('aria-pressed', mode === state.mode ? 'true' : 'false')
+  if (mode === 'drop') {
+    btn.setAttribute('aria-controls', 'dropper-popover')
+    btn.setAttribute('aria-expanded', 'false')
+  }
   btn.innerHTML = `${toolSvg(mode)}<span data-tool-label="${mode}"></span>`
-  btn.addEventListener('click', () => setMode(mode))
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    if (mode === 'drop') {
+      if (state.mode === 'drop') {
+        setDropperPopoverOpen(!dropperPopoverOpen)
+      } else {
+        setMode('drop')
+        setDropperPopoverOpen(true)
+      }
+    } else {
+      setMode(mode)
+      setDropperPopoverOpen(false)
+    }
+  })
   toolRackEl.appendChild(btn)
 }
 
@@ -649,7 +762,7 @@ for (const shape of FAN_ORDER) {
   btn.setAttribute('aria-pressed', shape === state.fanShape ? 'true' : 'false')
   btn.innerHTML = `${fanSvg(shape)}<span data-fan-label="${shape}"></span>`
   btn.addEventListener('click', () => {
-    if (state.isDipping) return
+    if (state.isDipping || state.hasDipped) return
     state.fanShape = shape
     document.querySelectorAll<HTMLButtonElement>('[data-shape]').forEach(el => {
       el.setAttribute('aria-pressed', el.dataset.shape === shape ? 'true' : 'false')
@@ -671,7 +784,7 @@ for (const style of DIP_ORDER) {
   btn.setAttribute('aria-pressed', style === state.dipStyle ? 'true' : 'false')
   btn.innerHTML = `${dipDemoSvg(style)}<strong data-dip-label="${style}"></strong><small data-dip-desc="${style}"></small>`
   btn.addEventListener('click', () => {
-    if (state.isDipping) return
+    if (state.isDipping || state.hasDipped) return
     state.dipStyle = style
     document.querySelectorAll<HTMLButtonElement>('[data-dip]').forEach(el => {
       el.setAttribute('aria-pressed', el.dataset.dip === style ? 'true' : 'false')
@@ -680,8 +793,10 @@ for (const style of DIP_ORDER) {
     syncGuideLoop()
   })
   btn.addEventListener('pointerenter', () => {
-    hoveredDipStyle = style
-    syncGuideLoop()
+    if (!state.hasDipped) {
+      hoveredDipStyle = style
+      syncGuideLoop()
+    }
   })
   btn.addEventListener('pointerleave', () => {
     hoveredDipStyle = null
@@ -714,19 +829,14 @@ function updateFanMeta(): void {
 }
 
 function updateFanStatusHint(): void {
-  btnDip.textContent = state.dipCount > 0 ? t(state.locale, 'dipAgainButton') : t(state.locale, 'dipButton')
-  btnSave.classList.toggle('ready', state.dipCount > 0)
-
-  if (state.dipCount === 0) {
-    fanHintEl.textContent = t(state.locale, 'fanReady')
-  } else if (state.locale === 'zh') {
-    fanHintEl.textContent = `已染 ${state.dipCount} 次，可复染`
+  if (state.hasDipped) {
+    fanHintEl.textContent = t(state.locale, 'fanCompleted')
   } else {
-    fanHintEl.textContent = `Dipped ${state.dipCount}×, ready`
+    fanHintEl.textContent = t(state.locale, 'fanReady')
   }
 
   if (state.step === 2) {
-    dipStageCaptionEl.textContent = `${t(state.locale, FAN_LABEL_KEYS[state.fanShape])}`
+    dipStageCaptionEl.textContent = t(state.locale, FAN_LABEL_KEYS[state.fanShape])
   } else if (state.step === 3) {
     dipStageCaptionEl.textContent = `${t(state.locale, DIP_LABEL_KEYS[state.dipStyle])} · ${t(state.locale, dipDescKey(state.dipStyle))}`
   } else {
@@ -738,7 +848,7 @@ function updatePigmentReadout(): void {
   const p = state.pigment
   activePigmentNameEl.textContent = state.locale === 'zh'
     ? `${p.name} · ${p.note}`
-    : `${p.enName}`
+    : `${p.enName} · ${p.enNote}`
 }
 
 function updateDropSize(): void {
@@ -784,10 +894,15 @@ function applyLocale(): void {
     if (dsc) dsc.textContent = t(loc, dipDescKey(style))
   }
 
+  btnSound.setAttribute('aria-label', t(loc, 'sound'))
+  btnSound.title = t(loc, 'sound')
   btnLang.textContent = t(loc, 'langToggleLabel')
   btnLang.setAttribute('aria-label', t(loc, 'langToggleAria'))
   btnFullscreen.setAttribute('aria-label', t(loc, 'fullscreen'))
   btnFullscreen.title = t(loc, 'fullscreen')
+  btnHelp.setAttribute('aria-label', t(loc, 'craftNotes'))
+  btnHelp.title = t(loc, 'craftNotes')
+  btnClosePopover.setAttribute('aria-label', t(loc, 'closePopover'))
   miniBasinBtn.title = t(loc, 'backToBasin')
 
   waterHintEl.textContent = modeHint(loc, state.mode)
@@ -822,6 +937,7 @@ function setPressedGroup(selector: string, activeEl: Element): void {
 function applyPreset(name: PresetId, saveHistory = false): void {
   if (state.isDipping) return
   if (saveHistory) pushUndo()
+  state.activePreset = name
   ops = buildPresetOps(name)
   hasBaseTex = false
   ripples.length = 0
@@ -830,16 +946,22 @@ function applyPreset(name: PresetId, saveHistory = false): void {
 }
 
 // ================= 事件绑定 =================
-document.querySelectorAll<HTMLButtonElement>('[data-step-btn]').forEach(btn => {
-  btn.addEventListener('click', () => setStep(Number(btn.dataset.stepBtn) as StepId))
-})
-
 btnStep1Next.addEventListener('click', () => setStep(2))
 btnStep2Back.addEventListener('click', () => setStep(1))
 btnStep2Next.addEventListener('click', () => setStep(3))
 btnStep3Back.addEventListener('click', () => setStep(2))
-btnBackToBasin.addEventListener('click', () => setStep(1))
-miniBasinBtn.addEventListener('click', () => setStep(1))
+btnBackToBasin.addEventListener('click', returnToEditBasin)
+btnReturnEdit.addEventListener('click', returnToEditBasin)
+miniBasinBtn.addEventListener('click', returnToEditBasin)
+btnNewCraft.addEventListener('click', startNewCraft)
+
+btnClosePopover.addEventListener('click', () => setDropperPopoverOpen(false))
+
+document.addEventListener('click', (e: MouseEvent) => {
+  if (dropperPopoverOpen && !deskRightEl.contains(e.target as Node)) {
+    setDropperPopoverOpen(false)
+  }
+})
 
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -898,17 +1020,6 @@ btnClearWater.addEventListener('click', () => {
   renderOverlayFrame()
 })
 
-btnClearFan.addEventListener('click', () => {
-  if (state.isDipping) return
-  flCtx.clearRect(0, 0, SIZE, SIZE)
-  pdCtx.clearRect(0, 0, SIZE, SIZE)
-  state.dipCount = 0
-  dipCountEl.textContent = '0'
-  updateFanStatusHint()
-  renderFan(null)
-  syncGuideLoop()
-})
-
 btnSave.addEventListener('click', () => {
   exportFanPng(fanLayerCanvas, paperGrainCanvas, state)
   announce(state.locale === 'zh' ? '已开始下载 1536px 高清扇面 PNG' : 'Downloading 1536px PNG')
@@ -917,6 +1028,7 @@ btnSave.addEventListener('click', () => {
 btnSound.addEventListener('click', () => {
   state.soundEnabled = !state.soundEnabled
   btnSound.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false')
+  syncHeaderIcons()
   if (state.soundEnabled) soundFX.playDrop(36)
 })
 
@@ -933,6 +1045,8 @@ btnFullscreen.addEventListener('click', () => {
     document.exitFullscreen?.().catch(() => {})
   }
 })
+
+document.addEventListener('fullscreenchange', syncHeaderIcons)
 
 // 水盆指针交互
 function getCanvasPos(e: PointerEvent): [number, number] {
@@ -955,6 +1069,7 @@ waterCanvas.addEventListener('pointerleave', () => {
 
 waterCanvas.addEventListener('pointerdown', (e: PointerEvent) => {
   if (state.step !== 1 || state.isDipping || e.button !== 0) return
+  if (dropperPopoverOpen) setDropperPopoverOpen(false)
   waterCanvas.setPointerCapture(e.pointerId)
   const [x, y] = getCanvasPos(e)
   if (Math.hypot(x - HALF, y - HALF) > BASIN_NORM_RADIUS * HALF + 6) return
@@ -1050,6 +1165,10 @@ waterCanvas.addEventListener('pointerup', endPointerStroke)
 waterCanvas.addEventListener('pointercancel', endPointerStroke)
 
 document.addEventListener('keydown', (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && dropperPopoverOpen) {
+    setDropperPopoverOpen(false)
+    return
+  }
   if (!(e.ctrlKey || e.metaKey)) return
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
   if (e.key.toLowerCase() === 'z') {
@@ -1060,6 +1179,7 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
 })
 
 // 启动初始化
+syncHeaderIcons()
 toolRackEl.style.setProperty('--active-pigment', state.pigment.hex)
 applyLocale()
 applyPreset('landscape', false)

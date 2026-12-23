@@ -67,7 +67,7 @@ body {
   white-space: nowrap !important;
 }
 
-/* 顶部三步导航栏 */
+/* 顶部栏 */
 .studio-header {
   height: var(--top);
   width: min(1320px, 100%);
@@ -107,27 +107,26 @@ html:lang(en) .brand-lockup h1 {
   letter-spacing: 0.02em;
 }
 
-/* 中央三步切换 */
+/* 中央单向进度指示条 */
 .step-nav {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 2.6vw, 38px);
+  gap: clamp(16px, 2.8vw, 40px);
 }
 
 .step-tab {
   position: relative;
-  min-block-size: 40px;
-  padding: 6px 4px;
-  border: 0;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 38px;
+  padding: 4px;
   font-family: var(--font-display);
   font-size: clamp(0.88rem, 1.1vw, 0.98rem);
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
-  cursor: pointer;
   white-space: nowrap;
-  transition: color 180ms var(--ease-out-quart);
+  transition: color 200ms var(--ease-out-quart);
 }
 
 .step-tab::after {
@@ -140,11 +139,11 @@ html:lang(en) .brand-lockup h1 {
   border-radius: 2px;
   background: var(--accent-vermilion);
   transform: translateX(-50%) scaleX(0);
-  transition: transform 220ms var(--ease-out-expo);
+  transition: transform 240ms var(--ease-out-expo);
 }
 
-.step-tab:hover {
-  color: var(--ink-primary);
+.step-tab[data-completed="true"] {
+  color: var(--ink-secondary);
 }
 
 .step-tab[aria-current="step"] {
@@ -156,57 +155,60 @@ html:lang(en) .brand-lockup h1 {
   transform: translateX(-50%) scaleX(1);
 }
 
-/* 右上角工具胶囊 */
+/* 右上角无边框图标按钮（参照 ink breathe） */
 .header-actions {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   position: relative;
 }
 
-.tool-pill {
+.icon-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-block-size: 32px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--border-hairline);
-  background: var(--surface-linen);
-  color: var(--ink-primary);
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-secondary);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.86rem;
+  font-weight: 500;
   cursor: pointer;
   list-style: none;
-  white-space: nowrap;
-  transition: background-color 160ms var(--ease-out-quart), border-color 160ms var(--ease-out-quart);
+  transition: color 160ms var(--ease-out-quart), transform 120ms var(--ease-out-quart);
 }
 
-.tool-pill::-webkit-details-marker {
+.icon-btn::-webkit-details-marker {
   display: none;
 }
 
-.tool-pill:hover {
-  background: var(--surface-warm);
-  border-color: var(--border-strong);
+.icon-btn i {
+  display: inline-flex;
 }
 
-.tool-pill[aria-pressed="true"] {
-  background: var(--accent-teal-soft);
-  border-color: var(--accent-teal);
-  color: var(--accent-teal);
+.icon-btn:hover {
+  color: var(--accent-vermilion);
 }
 
-.sound-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ink-muted);
+.icon-btn:active {
+  transform: translateY(1px);
 }
 
-.tool-pill[aria-pressed="true"] .sound-dot {
-  background: var(--accent-teal);
+.lang-btn {
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+}
+
+.header-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--border-strong);
 }
 
 .craft-notes {
@@ -220,7 +222,7 @@ html:lang(en) .brand-lockup h1 {
   z-index: 60;
   width: min(340px, calc(100vw - 28px));
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--border-strong);
   background: var(--surface-linen);
   box-shadow: 0 14px 32px oklch(20% 0.015 60 / 0.14);
@@ -244,7 +246,7 @@ html:lang(en) .brand-lockup h1 {
   min-height: calc(100dvh - var(--top));
   padding: clamp(12px, 2dvh, 22px) clamp(16px, 3vw, 34px) clamp(12px, 2dvh, 20px);
   display: grid;
-  grid-template-columns: minmax(210px, 1fr) var(--stage) minmax(248px, 1fr);
+  grid-template-columns: minmax(210px, 1fr) var(--stage) minmax(260px, 1fr);
   grid-template-rows: 1fr auto;
   gap: clamp(10px, 1.8dvh, 18px) clamp(18px, 2.8vw, 40px);
   align-items: center;
@@ -267,7 +269,7 @@ html:lang(en) .brand-lockup h1 {
   grid-area: 1 / 1;
   align-self: center;
   justify-self: stretch;
-  max-width: 290px;
+  max-width: 280px;
   width: 100%;
 }
 
@@ -349,6 +351,7 @@ html:lang(en) .brand-lockup h1 {
   font-family: var(--font-sans);
   font-size: 0.78rem;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 160ms var(--ease-out-quart), border-color 160ms var(--ease-out-quart), color 160ms var(--ease-out-quart);
 }
 
@@ -368,41 +371,6 @@ html:lang(en) .brand-lockup h1 {
   background: var(--accent-teal);
   border-color: var(--accent-teal);
   color: var(--paper-white);
-}
-
-/* 矿物色盘 */
-.palette-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 9px;
-  max-width: 240px;
-}
-
-.swatch {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  padding: 0;
-  cursor: pointer;
-  box-shadow: inset 0 0 0 1px oklch(20% 0.01 60 / 0.22), 0 1px 2px oklch(20% 0.01 60 / 0.08);
-  transition: transform 160ms var(--ease-out-expo), border-color 160ms var(--ease-out-quart);
-}
-
-.swatch:hover {
-  transform: scale(1.1);
-}
-
-.swatch[aria-pressed="true"] {
-  transform: scale(1.14);
-  border-color: var(--ink-primary);
-  box-shadow:
-    inset 0 0 0 2px var(--surface-linen),
-    0 3px 8px oklch(20% 0.015 60 / 0.24);
-}
-
-.swatch.metallic {
-  background-image: linear-gradient(135deg, #f3df98 0%, #d8b65c 45%, #a8832c 100%);
 }
 
 /* 第二步扇形介绍 */
@@ -427,34 +395,15 @@ html:lang(en) .brand-lockup h1 {
   color: var(--ink-secondary);
 }
 
-/* 第三步状态与迷你水盆余漆缩略图 */
+/* 第三步状态与缓存缩略图 */
 .dip-status-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-hairline);
 }
 
 .stage-hint {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--ink-secondary);
-}
-
-.dip-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  font-size: 0.82rem;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-}
-
-.dip-meta strong {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  color: var(--accent-vermilion);
 }
 
 .mini-basin-btn {
@@ -478,8 +427,8 @@ html:lang(en) .brand-lockup h1 {
 }
 
 .mini-basin-ring {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   padding: 5px;
   flex: none;
@@ -503,7 +452,7 @@ html:lang(en) .brand-lockup h1 {
 
 .mini-basin-copy strong {
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--ink-primary);
 }
 
@@ -635,7 +584,7 @@ html:lang(en) .brand-lockup h1 {
   color: var(--ink-secondary);
 }
 
-/* 第二步切换扇形时的微动效 */
+/* 第二步切换扇形微动效 */
 #fan-stage-wrap.anim-round .fan-mat {
   animation: stage-sway 440ms var(--ease-out-expo);
 }
@@ -663,19 +612,19 @@ html:lang(en) .brand-lockup h1 {
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* 右侧可视化工具架（参照 ink-breath 笔架体验） */
+/* 右侧可视化工具架 */
 #desk-right {
   grid-area: 1 / 3;
   align-self: center;
   justify-self: end;
   width: 100%;
-  max-width: 340px;
+  max-width: 344px;
 }
 
 .rack-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .rack-title {
@@ -687,18 +636,116 @@ html:lang(en) .brand-lockup h1 {
   text-align: center;
 }
 
-/* 第一步：五件垂直调漆工具架 */
-.tool-rack {
-  --active-pigment: #285E74;
+.rack-subhint {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.tool-rack-anchor {
+  position: relative;
+}
+
+/* 滴管颜色与半径浮层 */
+.dropper-popover {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  z-index: 45;
+  width: min(272px, calc(100vw - 28px));
+  padding: 12px 14px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-linen);
+  box-shadow: 0 14px 32px oklch(22% 0.015 58 / 0.16), 0 2px 6px oklch(22% 0.015 58 / 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.popover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.popover-close {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+.popover-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.palette-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
+  gap: 9px;
+  justify-items: center;
+}
+
+.swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px oklch(20% 0.01 60 / 0.22), 0 1px 2px oklch(20% 0.01 60 / 0.08);
+  transition: transform 160ms var(--ease-out-expo), border-color 160ms var(--ease-out-quart);
+}
+
+.swatch:hover {
+  transform: scale(1.1);
+}
+
+.swatch[aria-pressed="true"] {
+  transform: scale(1.14);
+  border-color: var(--ink-primary);
+  box-shadow:
+    inset 0 0 0 2px var(--surface-linen),
+    0 3px 8px oklch(20% 0.015 60 / 0.24);
+}
+
+.swatch.metallic {
+  background-image: linear-gradient(135deg, #f3df98 0%, #d8b65c 45%, #a8832c 100%);
+}
+
+.popover-slider {
+  border-top: 1px solid var(--border-hairline);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 统一无边框悬浮设计：第一步调漆工具架 + 第二步扇形架 */
+.tool-rack,
+.fan-rack {
+  display: grid;
   align-items: end;
   padding: 20px 6px 6px;
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.tool-card {
+.tool-rack {
+  --active-pigment: #285E74;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fan-rack {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tool-card,
+.fan-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -721,16 +768,27 @@ html:lang(en) .brand-lockup h1 {
   transition: transform 280ms cubic-bezier(0.22, 0.75, 0.28, 1.12), filter 260ms var(--ease-out-quart);
 }
 
-.tool-card span {
+.fan-card svg {
+  width: min(100%, 102px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(3px 6px 4px oklch(22% 0.015 58 / 0.2));
+  transform: translateY(4px);
+  transition: transform 280ms cubic-bezier(0.22, 0.75, 0.28, 1.12), filter 260ms var(--ease-out-quart);
+}
+
+.tool-card span,
+.fan-card span {
   margin-top: 6px;
   font-family: var(--font-display);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
 
-.tool-card::after {
+.tool-card::after,
+.fan-card::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -743,25 +801,30 @@ html:lang(en) .brand-lockup h1 {
   transition: transform 220ms var(--ease-out-expo);
 }
 
-.tool-card:hover {
+.tool-card:hover,
+.fan-card:hover {
   color: var(--accent-vermilion);
 }
 
-.tool-card:hover svg {
+.tool-card:hover svg,
+.fan-card:hover svg {
   transform: translateY(-8px);
 }
 
-.tool-card[aria-pressed="true"] {
+.tool-card[aria-pressed="true"],
+.fan-card[aria-pressed="true"] {
   color: var(--accent-vermilion);
   font-weight: 700;
 }
 
-.tool-card[aria-pressed="true"] svg {
-  transform: translateY(-20px) scale(1.04);
-  filter: drop-shadow(5px 10px 6px oklch(22% 0.015 58 / 0.28));
+.tool-card[aria-pressed="true"] svg,
+.fan-card[aria-pressed="true"] svg {
+  transform: translateY(-18px) scale(1.05);
+  filter: drop-shadow(5px 10px 6px oklch(22% 0.015 58 / 0.26));
 }
 
-.tool-card[aria-pressed="true"]::after {
+.tool-card[aria-pressed="true"]::after,
+.fan-card[aria-pressed="true"]::after {
   transform: translateX(-50%) scaleX(1);
 }
 
@@ -771,69 +834,6 @@ html:lang(en) .brand-lockup h1 {
 
 .tool-card[aria-pressed="true"] .tool-wave-lines {
   animation: wave-shift 1.8s ease-in-out infinite alternate;
-}
-
-@keyframes slow-spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes wave-shift {
-  from { transform: translateX(-2.5px); }
-  to { transform: translateX(2.5px); }
-}
-
-/* 第二步：三种扇形可视化选择卡片 + 微动效 */
-.fan-rack {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.fan-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 8px 10px;
-  border-radius: 12px;
-  border: 1px solid var(--border-hairline);
-  background: var(--surface-linen);
-  color: var(--ink-secondary);
-  cursor: pointer;
-  transition:
-    border-color 200ms var(--ease-out-quart),
-    background-color 200ms var(--ease-out-quart),
-    transform 220ms var(--ease-out-expo),
-    box-shadow 220ms var(--ease-out-quart),
-    color 180ms var(--ease-out-quart);
-}
-
-.fan-card svg {
-  width: 100%;
-  max-width: 92px;
-  height: auto;
-  overflow: visible;
-}
-
-.fan-card span {
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.fan-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 18px oklch(24% 0.015 60 / 0.09);
-  color: var(--ink-primary);
-}
-
-.fan-card[aria-pressed="true"] {
-  border-color: var(--accent-vermilion);
-  background: oklch(98.8% 0.008 40);
-  color: var(--accent-vermilion);
-  box-shadow: 0 10px 22px oklch(50% 0.12 26 / 0.14);
 }
 
 .fan-card:hover .fan-anim-round,
@@ -851,6 +851,15 @@ html:lang(en) .brand-lockup h1 {
   animation: fan-float 2.8s ease-in-out infinite;
 }
 
+@keyframes slow-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wave-shift {
+  from { transform: translateX(-2.5px); }
+  to { transform: translateX(2.5px); }
+}
+
 @keyframes fan-sway {
   0%, 100% { transform: rotate(-4deg); }
   50% { transform: rotate(4deg); }
@@ -866,7 +875,7 @@ html:lang(en) .brand-lockup h1 {
   50% { transform: translateY(-4px) scale(1.04); }
 }
 
-/* 第三步：四种入水手法动态演示卡 */
+/* 第三步：入水手法动态演示卡 */
 .dip-rack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -889,7 +898,8 @@ html:lang(en) .brand-lockup h1 {
     border-color 180ms var(--ease-out-quart),
     background-color 180ms var(--ease-out-quart),
     transform 180ms var(--ease-out-expo),
-    box-shadow 180ms var(--ease-out-quart);
+    box-shadow 180ms var(--ease-out-quart),
+    opacity 200ms var(--ease-out-quart);
 }
 
 .dip-card svg {
@@ -909,7 +919,7 @@ html:lang(en) .brand-lockup h1 {
   color: var(--ink-secondary);
 }
 
-.dip-card:hover {
+.dip-card:hover:not(:disabled) {
   border-color: var(--border-strong);
   transform: translateY(-2px);
   box-shadow: 0 6px 14px oklch(24% 0.015 60 / 0.08);
@@ -925,19 +935,19 @@ html:lang(en) .brand-lockup h1 {
   color: var(--accent-vermilion);
 }
 
-/* 四种手法迷你动画 */
-.dip-motion-straight {
-  animation: dip-straight 2.4s ease-in-out infinite;
+.dip-card:disabled {
+  opacity: 0.52;
+  cursor: default;
 }
-.dip-motion-sway {
-  animation: dip-sway 2.4s ease-in-out infinite;
+
+#desk[data-dipped="true"] .dip-card:not([aria-pressed="true"]) {
+  opacity: 0.35;
 }
-.dip-motion-rotate {
-  animation: dip-rotate 2.6s ease-in-out infinite;
-}
-.dip-motion-diagonal {
-  animation: dip-diagonal 2.4s ease-in-out infinite;
-}
+
+.dip-motion-straight { animation: dip-straight 2.4s ease-in-out infinite; }
+.dip-motion-sway { animation: dip-sway 2.4s ease-in-out infinite; }
+.dip-motion-rotate { animation: dip-rotate 2.6s ease-in-out infinite; }
+.dip-motion-diagonal { animation: dip-diagonal 2.4s ease-in-out infinite; }
 
 @keyframes dip-straight {
   0%, 100% { transform: translateY(-8px); }
@@ -1030,12 +1040,6 @@ html:lang(en) .brand-lockup h1 {
   background: var(--accent-vermilion-hover);
 }
 
-.bar-save.ready {
-  border-color: var(--accent-teal);
-  color: var(--accent-teal);
-  background: var(--accent-teal-soft);
-}
-
 /* 原生滑块样式 */
 input[type="range"] {
   --slider-track-size: 0.34rem;
@@ -1124,17 +1128,17 @@ input[type="range"]::-moz-range-thumb {
   outline-offset: 3px;
 }
 
-/* 移动端：中央画布在上，可视化工具架紧跟在底部 */
+/* 窄屏移动端：标题与预设在最上方，画布居中，无边框工具架紧贴下方 */
 @media (max-width: 920px) {
   :root {
-    --stage: min(82vw, 46dvh, 380px);
+    --stage: min(74vw, 40dvh, 340px);
     --top: auto;
   }
 
   .studio-header {
     grid-template-columns: 1fr auto;
-    padding: 10px 14px 8px;
-    gap: 6px 10px;
+    padding: 8px 14px 6px;
+    gap: 4px 10px;
   }
 
   .step-nav {
@@ -1143,10 +1147,15 @@ input[type="range"]::-moz-range-thumb {
     justify-content: center;
     gap: 24px;
     border-top: 1px solid var(--border-hairline);
-    padding-top: 4px;
+    padding-top: 2px;
   }
 
-  .pill-icon {
+  .step-tab {
+    min-block-size: 32px;
+    font-size: 0.84rem;
+  }
+
+  .hide-narrow {
     display: none;
   }
 
@@ -1154,23 +1163,95 @@ input[type="range"]::-moz-range-thumb {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto auto auto;
     justify-items: center;
-    padding: 12px 14px 24px;
-    gap: 16px;
+    padding: 10px 14px 20px;
+    gap: 12px;
   }
 
-  #stage-anchor {
+  /* Row 1: 标题和预设放在最上面 */
+  #desk-left {
     grid-area: 1 / 1;
+    justify-self: center;
+    max-width: 420px;
+    text-align: center;
+  }
+
+  .step-panel {
+    gap: 8px;
+    align-items: center;
+  }
+
+  .eyebrow {
+    justify-content: center;
+  }
+
+  .step-heading {
+    margin: -2px 0 0;
+    font-size: 1.35rem;
+  }
+
+  .preset-strip,
+  .seg-group {
+    justify-content: center;
+  }
+
+  .fan-meta-card {
+    padding: 8px 0;
+    width: 100%;
+  }
+
+  .dip-status-row {
+    padding-bottom: 6px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .panel-group {
+    width: 100%;
+    align-items: center;
+  }
+
+  .mini-basin-btn {
+    padding: 6px 10px;
+  }
+
+  .mini-basin-ring {
+    width: 48px;
+    height: 48px;
+  }
+
+  /* Row 2: 中央画布 */
+  #stage-anchor {
+    grid-area: 2 / 1;
     margin-bottom: 18px;
   }
 
+  /* Row 3: 底部无边框工具架 / 扇形架 / 手法卡 */
   #desk-right {
-    grid-area: 2 / 1;
+    grid-area: 3 / 1;
     justify-self: center;
     max-width: 420px;
   }
 
+  .tool-rack,
+  .fan-rack {
+    padding-top: 10px;
+  }
+
+  .tool-card svg {
+    height: 104px;
+  }
+
+  .fan-card svg {
+    max-width: 82px;
+  }
+
+  .dropper-popover {
+    width: min(296px, calc(100vw - 24px));
+  }
+
+  /* Row 4: 悬浮操作栏 */
   #action-bar {
-    grid-area: 3 / 1;
+    grid-area: 4 / 1;
     margin-top: 0;
     border-radius: 16px;
     width: 100%;
@@ -1179,25 +1260,6 @@ input[type="range"]::-moz-range-thumb {
 
   .bar-divider {
     display: none;
-  }
-
-  #desk-left {
-    grid-area: 4 / 1;
-    justify-self: center;
-    max-width: 420px;
-  }
-
-  .tool-rack {
-    padding-top: 14px;
-  }
-
-  .tool-card svg {
-    height: 112px;
-  }
-
-  .palette-grid {
-    max-width: none;
-    justify-items: center;
   }
 
   .basin-vessel,
