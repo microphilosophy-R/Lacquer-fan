@@ -6,6 +6,10 @@ Live demo: [https://microphilosophy-r.github.io/Lacquer-fan/](https://microphilo
 
 ## Features
 
+- **Three-Step Single-Canvas Studio (Zero-Scroll Desktop)**:
+  - **Step 1 · Marble**: Centered dark stoneware basin with 5 illustrated vertical tools on the right (below the canvas on mobile): dropper (live-tinted droplet), bamboo stylus, 5-tine comb, vortex rod, and wave paddle.
+  - **Step 2 · Fan**: The same central stage transitions to the blank fan, with 3 animated fan silhouette cards (`Round`, `Folding`, `Begonia`) and vermilion chop seal options.
+  - **Step 3 · Dip**: 4 animated dipping technique cards (`Straight`, `Z-Sway`, `Rotate`, `Diagonal`) preview both the immersion motion and expected pattern, paired with an animated trajectory overlay and a live mini-basin thumbnail showing real-time film depletion.
 - **Zero-blur Analytic Marbling (WebGL2, `1024 × 1024`, 4× RGSS)**: Instead of repeatedly resampling raster grids (which blurs pigment boundaries), every action is stored in an `RGBA32F` operation log and traced backward per subpixel sample.
   - **Lu & Jaffer (*Mathematical Marbling*, IEEE CG&A 2012)**: closed-form area-preserving drops, exponential stylus tines, and 5-tine bamboo comb rakes.
   - **Lamb-Oseen Viscous Vortex**: strictly area-preserving rotational swirl with continuous core velocity.

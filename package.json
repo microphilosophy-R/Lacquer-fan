@@ -15,10 +15,18 @@
     "build:pages": "npm run typecheck && vite build --mode pages --base /Lacquer-fan/ --outDir output/pages",
     "preview": "vite preview",
     "preview:pages": "vite preview --base /Lacquer-fan/ --outDir output/pages --host 127.0.0.1 --port 4179 --strictPort",
-    "standalone": "npm run build && node scripts/standalone.mjs"
+    "standalone": "npm run build && node scripts/standalone.mjs",
+    "dev:3d": "vite demo-3d",
+    "typecheck:3d": "tsc -p demo-3d/tsconfig.json",
+    "build:3d": "npm run typecheck:3d && vite build demo-3d --base ./ --outDir ../output/3d --emptyOutDir",
+    "preview:3d": "vite preview demo-3d --base ./ --outDir ../output/3d --host 127.0.0.1 --port 4180 --strictPort"
   },
   "devDependencies": {
+    "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
   }
 }

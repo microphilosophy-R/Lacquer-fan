@@ -16,6 +16,7 @@ export const OP_VORTEX = 4
 export const OP_WAVE = 5
 export const OP_DIP = 6
 
+export type StepId = 1 | 2 | 3
 export type ToolMode = 'drop' | 'stir' | 'comb' | 'swirl' | 'wave'
 export type FanShape = 'round' | 'fold' | 'begonia'
 export type DipStyle = 'straight' | 'sway' | 'rotate' | 'diagonal'
@@ -76,6 +77,7 @@ export interface Ripple {
 }
 
 export interface AppState {
+  step: StepId
   mode: ToolMode
   pigment: Pigment
   dropRadius: number
