@@ -11,6 +11,7 @@ let localeGetter: () => Locale = () => 'zh'
 export function connectAndroid(back: () => boolean, getLocale: () => Locale): void {
   localeGetter = getLocale
   if (!android) return
+  document.documentElement.classList.add('is-android')
   const fsBtn = document.getElementById('btnFullscreen')
   if (fsBtn) fsBtn.hidden = true
 

@@ -23,16 +23,15 @@
     </div>
 
     <nav class="step-nav" aria-label="Craft progress">
-      <span class="step-tab" data-step-indicator="1" aria-current="step" data-i18n="navStep1">一 · 调漆</span>
-      <span class="step-tab" data-step-indicator="2" data-i18n="navStep2">二 · 择扇</span>
-      <span class="step-tab" data-step-indicator="3" data-i18n="navStep3">三 · 浸染</span>
+      <button type="button" class="step-tab" data-step-indicator="1" aria-current="step" data-i18n="navStep1">一 · 调漆</button>
+      <button type="button" class="step-tab" data-step-indicator="2" data-i18n="navStep2">二 · 择扇</button>
+      <button type="button" class="step-tab" data-step-indicator="3" data-i18n="navStep3">三 · 浸染</button>
     </nav>
 
     <div class="header-actions">
       <button type="button" id="btnSound" class="icon-btn" aria-pressed="false" aria-label="音效" title="音效">
         <i id="iconSound" aria-hidden="true"></i>
       </button>
-      <span class="header-divider" aria-hidden="true"></span>
       <button type="button" id="btnLang" class="icon-btn lang-btn" aria-label="Switch to English">EN</button>
       <button type="button" id="btnFullscreen" class="icon-btn hide-narrow" aria-label="全屏" title="全屏">
         <i id="iconFullscreen" aria-hidden="true"></i>
@@ -70,11 +69,8 @@
   <main id="desk" data-step="1" data-dipped="false">
     <!-- 左侧上下文面板（窄屏自动置于最上方，标题和预设一目了然） -->
     <aside id="desk-left" aria-label="Step options">
-      <!-- 第一步：标题 + 预设 -->
+      <!-- 第一步：预设纹样 -->
       <section class="step-panel" data-step-panel="1">
-        <div class="eyebrow" data-i18n="step1Eyebrow">第 01 / 03 步</div>
-        <h2 class="step-heading" data-i18n="step1Heading">调漆成纹</h2>
-
         <div class="panel-group">
           <span class="panel-label" data-i18n="presetLabel">预设纹样</span>
           <div class="preset-strip" role="group" aria-label="Presets">
@@ -86,11 +82,8 @@
         </div>
       </section>
 
-      <!-- 第二步：扇面简介与印章 -->
+      <!-- 第二步：扇面简介与印章（先择扇再选印） -->
       <section class="step-panel" data-step-panel="2" hidden>
-        <div class="eyebrow" data-i18n="step2Eyebrow">第 02 / 03 步</div>
-        <h2 class="step-heading" data-i18n="step2Heading">择扇定形</h2>
-
         <div class="fan-meta-card">
           <div id="selectedFanName" class="fan-meta-title">团扇</div>
           <p id="selectedFanDesc" class="panel-desc"></p>
@@ -110,9 +103,6 @@
 
       <!-- 第三步：状态、入水深度与染前水纹缓存缩略图 -->
       <section class="step-panel" data-step-panel="3" hidden>
-        <div class="eyebrow" data-i18n="step3Eyebrow">第 03 / 03 步</div>
-        <h2 class="step-heading" data-i18n="step3Heading">入水成扇</h2>
-
         <div class="dip-status-row">
           <span id="fanHint" class="stage-hint">素面待染</span>
         </div>
@@ -198,36 +188,28 @@
       </div>
     </aside>
 
-    <!-- 底部悬浮操作栏（严格单向流转） -->
+    <!-- 底部悬浮操作栏（仅保留当前步骤操作与前进按钮，步骤切换统一由 3 步导航栏负责） -->
     <div id="action-bar" role="toolbar" aria-label="Step actions">
       <div class="action-group" data-actions="1">
         <button type="button" id="btnUndo" class="bar-btn" disabled data-i18n="undo">撤销</button>
         <button type="button" id="btnRedo" class="bar-btn" disabled data-i18n="redo">重做</button>
         <button type="button" id="btnRandomDrop" class="bar-btn" data-i18n="randomDrop">随机点漆</button>
         <button type="button" id="btnClearWater" class="bar-btn" data-i18n="clearWater">换清水</button>
-        <span class="bar-divider" aria-hidden="true"></span>
         <button type="button" id="btnStep1Next" class="bar-btn bar-primary" data-i18n="nextToFan">下一步 · 择扇 →</button>
       </div>
 
       <div class="action-group" data-actions="2" hidden>
-        <button type="button" id="btnStep2Back" class="bar-btn" data-i18n="backToMarble">← 返回调漆</button>
-        <span class="bar-divider" aria-hidden="true"></span>
         <button type="button" id="btnStep2Next" class="bar-btn bar-primary" data-i18n="nextToDip">下一步 · 浸染 →</button>
       </div>
 
       <!-- 第三步：浸染前 -->
       <div class="action-group" data-actions="3-pre" hidden>
-        <button type="button" id="btnStep3Back" class="bar-btn" data-i18n="backToFan">← 择扇</button>
-        <button type="button" id="btnBackToBasin" class="bar-btn" data-i18n="backToBasin">返回补漆</button>
-        <span class="bar-divider" aria-hidden="true"></span>
         <button type="button" id="btnDip" class="bar-btn bar-primary" data-i18n="dipButton">开始浸染</button>
       </div>
 
-      <!-- 第三步：浸染完成后（成品展示态，提供缓存回退补漆与自动重置制作新扇） -->
+      <!-- 第三步：浸染完成后（成品展示态） -->
       <div class="action-group" data-actions="3-post" hidden>
-        <button type="button" id="btnReturnEdit" class="bar-btn" data-i18n="backToBasin">返回补漆</button>
         <button type="button" id="btnNewCraft" class="bar-btn" data-i18n="newCraft">制作新扇</button>
-        <span class="bar-divider" aria-hidden="true"></span>
         <button type="button" id="btnSetIcon" class="bar-btn" data-i18n="setAsIcon">设为图标</button>
         <button type="button" id="btnSave" class="bar-btn bar-primary" data-i18n="savePng">保存高清 PNG</button>
       </div>

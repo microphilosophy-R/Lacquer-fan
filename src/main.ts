@@ -105,12 +105,8 @@ const btnRedo = requireEl<HTMLButtonElement>('btnRedo')
 const btnRandomDrop = requireEl<HTMLButtonElement>('btnRandomDrop')
 const btnClearWater = requireEl<HTMLButtonElement>('btnClearWater')
 const btnStep1Next = requireEl<HTMLButtonElement>('btnStep1Next')
-const btnStep2Back = requireEl<HTMLButtonElement>('btnStep2Back')
 const btnStep2Next = requireEl<HTMLButtonElement>('btnStep2Next')
-const btnStep3Back = requireEl<HTMLButtonElement>('btnStep3Back')
-const btnBackToBasin = requireEl<HTMLButtonElement>('btnBackToBasin')
 const btnDip = requireEl<HTMLButtonElement>('btnDip')
-const btnReturnEdit = requireEl<HTMLButtonElement>('btnReturnEdit')
 const btnNewCraft = requireEl<HTMLButtonElement>('btnNewCraft')
 const btnSetIcon = requireEl<HTMLButtonElement>('btnSetIcon')
 const btnResetIcon = requireEl<HTMLButtonElement>('btnResetIcon')
@@ -429,7 +425,13 @@ function syncGuideLoop(): void {
   }
 }
 
-// ================= 单向步骤切换 =================
+function syncStepTabButtons(): void {
+  document.querySelectorAll<HTMLButtonElement>('button[data-step-indicator]').forEach(btn => {
+    btn.disabled = state.isDipping
+  })
+}
+
+// ================= 步骤切换 =================
 function syncActionGroups(): void {
   document.querySelectorAll<HTMLElement>('[data-actions]').forEach(el => {
     const key = el.dataset.actions
@@ -438,11 +440,23 @@ function syncActionGroups(): void {
     else el.hidden = state.hasDipped ? key !== '3-post' : key !== '3-pre'
   })
 
-  // 染色完成后锁定入水参数，突出成品展示与“返回补漆 / 制作新扇 / 保存 PNG”
+  // 染色完成后锁定入水参数，突出成品展示与“制作新扇 / 设为图标 / 保存 PNG”
   depthControlGroup.hidden = state.hasDipped
   document.querySelectorAll<HTMLButtonElement>('.dip-card').forEach(btn => {
     btn.disabled = state.hasDipped
   })
+}
+
+function restorePreDipCache(announceRestore = false): void {
+  if (!state.hasDipped || !preDipSnapshot) return
+  ops = cloneOps(preDipSnapshot.ops)
+  hasBaseTex = preDipSnapshot.hasBaseTex
+  preDipSnapshot = null
+  clearFanSurface()
+  renderWater(4)
+  if (announceRestore) {
+    announce(state.locale === 'zh' ? '已恢复染前水纹缓存并重置素扇' : 'Restored pre-dip water cache and blank fan')
+  }
 }
 
 function setStep(step: StepId): void {
@@ -475,6 +489,7 @@ function setStep(step: StepId): void {
   })
 
   syncActionGroups()
+  syncStepTabButtons()
 
   const showBasin = step === 1
   basinStageWrap.classList.toggle('active', showBasin)
@@ -499,14 +514,7 @@ function setStep(step: StepId): void {
 // 缓存回退补漆：若已染色，清除扇子与消耗后的水面，读取染前缓存重新生成水面和素扇
 function returnToEditBasin(): void {
   if (state.isDipping) return
-  if (state.hasDipped && preDipSnapshot) {
-    ops = cloneOps(preDipSnapshot.ops)
-    hasBaseTex = preDipSnapshot.hasBaseTex
-    preDipSnapshot = null
-    clearFanSurface()
-    renderWater(4)
-    announce(state.locale === 'zh' ? '已恢复染前水纹缓存并重置素扇' : 'Restored pre-dip water cache and blank fan')
-  }
+  restorePreDipCache(true)
   setStep(1)
 }
 
@@ -690,6 +698,7 @@ function startDipping(): void {
   stopGuideLoop()
   state.isDipping = true
   btnDip.disabled = true
+  syncStepTabButtons()
   updateHistoryButtons()
   fanHintEl.textContent = t(state.locale, 'fanDipping')
   announce(t(state.locale, 'fanDipping'))
@@ -740,6 +749,7 @@ function startDipping(): void {
       deskEl.dataset.dipped = 'true'
       dipOverlayState = null
       btnDip.disabled = false
+      syncStepTabButtons()
       updateHistoryButtons()
       syncActionGroups()
       updateFanStatusHint()
@@ -973,12 +983,20 @@ function applyPreset(name: PresetId, saveHistory = false): void {
 }
 
 // ================= 事件绑定 =================
+document.querySelectorAll<HTMLButtonElement>('button[data-step-indicator]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (state.isDipping) return
+    const targetStep = Number(btn.dataset.stepIndicator) as StepId
+    if (targetStep === state.step) return
+    if (state.hasDipped && (targetStep === 1 || targetStep === 2)) {
+      restorePreDipCache(true)
+    }
+    setStep(targetStep)
+  })
+})
+
 btnStep1Next.addEventListener('click', () => setStep(2))
-btnStep2Back.addEventListener('click', () => setStep(1))
 btnStep2Next.addEventListener('click', () => setStep(3))
-btnStep3Back.addEventListener('click', () => setStep(2))
-btnBackToBasin.addEventListener('click', returnToEditBasin)
-btnReturnEdit.addEventListener('click', returnToEditBasin)
 miniBasinBtn.addEventListener('click', returnToEditBasin)
 btnNewCraft.addEventListener('click', startNewCraft)
 

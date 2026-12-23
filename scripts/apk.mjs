@@ -6,7 +6,7 @@ import { basename, join, relative, resolve } from 'node:path'
 import pkg from '../package.json' with { type: 'json' }
 
 const { version } = pkg
-const VERSION_CODE = '1'
+const VERSION_CODE = '2'
 
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT
 if (!sdk) throw Error('Set ANDROID_HOME to the SDK with platforms;android-36 and build-tools;35.0.0')

@@ -16,15 +16,19 @@ For either PWA, launch the new icon while online and wait for **Ready offline**.
 
 ## Features
 
+Tap **Marble**, **Fan**, or **Dip** to switch steps. After dipping, **save your PNG before going back**. Returning to Marble or Fan restores the original water pattern and clears the finished fan.
+
+点击顶部的「调漆」「择扇」「浸染」即可切换步骤。浸染完成后，**请先保存作品再返回**。返回「调漆」或「择扇」会恢复染前水纹，并将扇面重置为素扇。
+
 - **Three-Step Single-Canvas Studio (Zero-Scroll Desktop)**:
   - **Step 1 · Marble**: Centered dark stoneware basin with 5 illustrated vertical tools on the right (below the canvas on mobile): dropper (live-tinted droplet), bamboo stylus, 5-tine comb, vortex rod, and wave paddle.
   - **Step 2 · Fan**: The same central stage transitions to the blank fan, with 3 animated fan silhouette cards (`Round`, `Folding`, `Begonia`) and vermilion chop seal options.
-  - **Step 3 · Dip**: 4 animated dipping technique cards (`Straight`, `Z-Sway`, `Rotate`, `Diagonal`) preview both the immersion motion and expected pattern, paired with an animated trajectory overlay and a live mini-basin thumbnail showing real-time film depletion.
+  - **Step 3 · Dip**: 4 animated dipping technique cards (`Straight`, `Z-Sway`, `Rotate`, `Diagonal`) preview the motion and pattern. Tap the basin thumbnail to edit the pre-dip pattern.
 - **Zero-blur Analytic Marbling (WebGL2, `1024 × 1024`, 4× RGSS)**: Instead of repeatedly resampling raster grids (which blurs pigment boundaries), every action is stored in an `RGBA32F` operation log and traced backward per subpixel sample.
   - **Lu & Jaffer (*Mathematical Marbling*, IEEE CG&A 2012)**: closed-form area-preserving drops, exponential stylus tines, and 5-tine bamboo comb rakes.
   - **Lamb-Oseen Viscous Vortex**: strictly area-preserving rotational swirl with continuous core velocity.
   - **Sinusoidal Water Wave**: area-preserving basin rocking wave tool.
-  - **Hydrographic Immersion & Film Depletion (Zhang et al., SIGGRAPH 2015)**: dipping maps fan SDF coordinates onto the water surface and depletes the water film analytically inside the immersed silhouette. Remaining lacquer can still be stirred, swirled, or re-dipped.
+  - **Hydrographic Immersion & Film Depletion (Zhang et al., SIGGRAPH 2015)**: dipping maps fan SDF coordinates onto the water surface and depletes the water film analytically inside the immersed silhouette.
   - Automatic CPU analytic fallback when WebGL2 is unavailable.
 - **Traditional Craft Details**:
   - 10 mineral lacquer pigments including **Gold Leaf (`泥金`)**, whose metallic flecks flow in pigment-local coordinates.

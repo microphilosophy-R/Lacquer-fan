@@ -1,6 +1,6 @@
 {
   "name": "lacquer-fan",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Interactive Chinese lacquer fan (非遗漆扇) studio powered by WebGL2 Lu-Jaffer mathematical marbling and Lamb-Oseen vortices.",
   "private": true,
   "type": "module",
