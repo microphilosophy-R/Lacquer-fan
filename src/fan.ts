@@ -8,9 +8,11 @@ import {
   type AppState,
   type DipStyle,
   type FanShape,
+  type Locale,
   type SealText
 } from './model.ts'
 import { BEGONIA_CONTOUR, FAN_BOUNDS } from './geometry.ts'
+import { savePng } from './android.ts'
 
 export function createPaperGrainCanvas(): HTMLCanvasElement {
   const c = document.createElement('canvas')
@@ -331,10 +333,94 @@ export function renderFanToContext(
   ctx.restore()
 }
 
+export interface RenderFanIconOptions {
+  transparentBg?: boolean
+  fillRatio?: number
+}
+
+export function renderFanIconCanvas(
+  fanLayerCanvas: HTMLCanvasElement,
+  paperGrainCanvas: HTMLCanvasElement,
+  state: Pick<AppState, 'fanShape' | 'dipStyle' | 'dipDepth' | 'seal'>,
+  size: number,
+  opts: RenderFanIconOptions = {}
+): HTMLCanvasElement {
+  const { transparentBg = false, fillRatio = 0.78 } = opts
+
+  const srcCanvas = document.createElement('canvas')
+  srcCanvas.width = SIZE
+  srcCanvas.height = SIZE
+  const sCtx = srcCanvas.getContext('2d')!
+  renderFanToContext(sCtx, fanLayerCanvas, paperGrainCanvas, state, {
+    withBg: false,
+    scanProgress: null,
+    includeSeal: true
+  })
+
+  // Find tight bounding box of the rendered fan so round, folding, and begonia fans center accurately.
+  const pixels = sCtx.getImageData(0, 0, SIZE, SIZE).data
+  let minX = SIZE
+  let minY = SIZE
+  let maxX = 0
+  let maxY = 0
+  for (let y = 0; y < SIZE; y += 2) {
+    for (let x = 0; x < SIZE; x += 2) {
+      if (pixels[(y * SIZE + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x
+        if (y < minY) minY = y
+        if (x > maxX) maxX = x
+        if (y > maxY) maxY = y
+      }
+    }
+  }
+  if (minX >= maxX || minY >= maxY) {
+    minX = 0
+    minY = 0
+    maxX = SIZE - 1
+    maxY = SIZE - 1
+  }
+  const boxW = maxX - minX + 1
+  const boxH = maxY - minY + 1
+
+  const outCanvas = document.createElement('canvas')
+  outCanvas.width = size
+  outCanvas.height = size
+  const oCtx = outCanvas.getContext('2d')!
+  if (!transparentBg) {
+    const grad = oCtx.createLinearGradient(0, 0, size, size)
+    grad.addColorStop(0, '#faf6ec')
+    grad.addColorStop(1, '#efe6d2')
+    oCtx.fillStyle = grad
+    oCtx.fillRect(0, 0, size, size)
+  }
+
+  const maxDim = Math.max(boxW, boxH)
+  const scale = (size * fillRatio) / maxDim
+  const drawW = boxW * scale
+  const drawH = boxH * scale
+  const dx = (size - drawW) * 0.5
+  const dy = (size - drawH) * 0.5
+  oCtx.imageSmoothingEnabled = true
+  oCtx.imageSmoothingQuality = 'high'
+  oCtx.drawImage(srcCanvas, minX, minY, boxW, boxH, dx, dy, drawW, drawH)
+  return outCanvas
+}
+
+export function renderFanIconDataUrl(
+  fanLayerCanvas: HTMLCanvasElement,
+  paperGrainCanvas: HTMLCanvasElement,
+  state: Pick<AppState, 'fanShape' | 'dipStyle' | 'dipDepth' | 'seal'>,
+  size = 180,
+  opts: RenderFanIconOptions = {}
+): string {
+  return renderFanIconCanvas(fanLayerCanvas, paperGrainCanvas, state, size, opts).toDataURL('image/png')
+}
+
 export function exportFanPng(
   fanLayerCanvas: HTMLCanvasElement,
   paperGrainCanvas: HTMLCanvasElement,
-  state: Pick<AppState, 'fanShape' | 'dipStyle' | 'dipDepth' | 'seal'>
+  state: Pick<AppState, 'fanShape' | 'dipStyle' | 'dipDepth' | 'seal'>,
+  locale: Locale = 'zh'
 ): void {
   const outSize = 1536
   const outCanvas = document.createElement('canvas')
@@ -348,8 +434,5 @@ export function exportFanPng(
     includeSeal: true
   })
 
-  const link = document.createElement('a')
-  link.download = `lacquer-fan-${state.fanShape}.png`
-  link.href = outCanvas.toDataURL('image/png')
-  link.click()
+  savePng(outCanvas, state.fanShape, locale)
 }

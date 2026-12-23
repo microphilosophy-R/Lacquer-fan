@@ -2,15 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f4f0e7" />
   <title>大漆浮韵 · 非遗漆扇交互体验</title>
   <meta name="description" content="Three-step interactive Chinese lacquer fan studio powered by WebGL2 Lu-Jaffer mathematical marbling and Lamb-Oseen vortices." />
-  <link rel="icon" href="/seal.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="icon" href="/app-icon.png" type="image/png" />
   <link rel="stylesheet" href="/src/style.css" />
   <script type="module" src="/src/main.ts"></script>
 </head>
@@ -21,6 +17,9 @@
     <div class="brand-lockup">
       <img src="/seal.svg" alt="" class="brand-seal" width="34" height="41" />
       <h1 id="page-title" data-i18n="brandTitle">大漆浮韵</h1>
+      <button type="button" id="offline-status" class="offline-status" aria-haspopup="true" aria-controls="craftNotes" hidden>
+        <i id="iconOfflineStatus" aria-hidden="true"></i><span id="offlineStatusText" aria-live="polite"></span>
+      </button>
     </div>
 
     <nav class="step-nav" aria-label="Craft progress">
@@ -38,11 +37,26 @@
       <button type="button" id="btnFullscreen" class="icon-btn hide-narrow" aria-label="全屏" title="全屏">
         <i id="iconFullscreen" aria-hidden="true"></i>
       </button>
-      <details class="craft-notes">
+      <details class="craft-notes" id="craftNotes">
         <summary class="icon-btn" id="btnHelp" aria-label="工艺说明" title="工艺说明">
           <i id="iconHelp" aria-hidden="true"></i>
         </summary>
         <div class="craft-popover">
+          <section id="offline-guide" class="offline-guide" hidden>
+            <h3 data-i18n="offlineGuideHeading">离线工坊</h3>
+            <p id="offline-message" role="status"></p>
+            <button type="button" id="offline-retry" class="offline-retry" data-i18n="offlineRetry" hidden>重新准备</button>
+            <p id="install-ios" data-i18n="offlineInstallIos">在 iPhone 或 iPad 的 Safari 浏览器中，点「分享」→「添加到主屏幕」。如有「作为网页 App 打开」选项，请开启。首次从主屏幕打开时，请保持联网，直到显示「可离线使用」。</p>
+            <p data-i18n="offlineSaveNote">关闭前请将成品扇面保存为 PNG。重新打开时，水盆与扇面会重置。</p>
+          </section>
+          <section id="app-icon-section" class="app-icon-section">
+            <img id="currentIconPreview" src="/app-icon.png" alt="" width="48" height="48" />
+            <div class="app-icon-copy">
+              <h3 data-i18n="appIconHeading">应用图标</h3>
+              <p id="appIconStatus"></p>
+              <button type="button" id="btnResetIcon" class="offline-retry" data-i18n="resetDefaultIcon" hidden>恢复默认图标</button>
+            </div>
+          </section>
           <ol class="craft-steps">
             <li data-i18n="craftStep1">第一步 · 调漆：在深色陶盆使用滴管、竹签、竹梳、旋棒与波板创作流纹，Lu-Jaffer 闭式同胚算法确保边缘锐利不发糊。</li>
             <li data-i18n="craftStep2">第二步 · 择扇：挑选团扇、折扇或海棠扇，加盖朱文印章，切换时伴随微动效预览扇形轮廓。</li>
@@ -214,11 +228,13 @@
         <button type="button" id="btnReturnEdit" class="bar-btn" data-i18n="backToBasin">返回补漆</button>
         <button type="button" id="btnNewCraft" class="bar-btn" data-i18n="newCraft">制作新扇</button>
         <span class="bar-divider" aria-hidden="true"></span>
+        <button type="button" id="btnSetIcon" class="bar-btn" data-i18n="setAsIcon">设为图标</button>
         <button type="button" id="btnSave" class="bar-btn bar-primary" data-i18n="savePng">保存高清 PNG</button>
       </div>
     </div>
   </main>
 
+  <div id="export-status" role="status" hidden></div>
   <div id="srAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

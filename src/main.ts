@@ -35,8 +35,11 @@ import {
   traceWaterCPU
 } from './marbling.ts'
 import { createMarblingGL } from './gl.ts'
-import { createPaperGrainCanvas, exportFanPng, renderFanToContext } from './fan.ts'
+import { createPaperGrainCanvas, exportFanPng, renderFanIconDataUrl, renderFanToContext } from './fan.ts'
 import { createSoundFX } from './sound.ts'
+import { android, connectAndroid, pinAndroidIcon, showToast } from './android.ts'
+import { applyAppIcon, clearCustomIcon, getSavedCustomIcon, saveCustomIcon } from './icon.ts'
+import { setupOffline } from './offline.ts'
 import { dipDemoSvg, drawDipGuidePreview, fanSvg, headerIcon, toolSvg } from './visuals.ts'
 import {
   detectInitialLocale,
@@ -95,6 +98,7 @@ const btnSound = requireEl<HTMLButtonElement>('btnSound')
 const btnLang = requireEl<HTMLButtonElement>('btnLang')
 const btnFullscreen = requireEl<HTMLButtonElement>('btnFullscreen')
 const btnHelp = requireEl<HTMLElement>('btnHelp')
+const craftNotes = requireEl<HTMLDetailsElement>('craftNotes')
 const btnClosePopover = requireEl<HTMLButtonElement>('btnClosePopover')
 const btnUndo = requireEl<HTMLButtonElement>('btnUndo')
 const btnRedo = requireEl<HTMLButtonElement>('btnRedo')
@@ -108,6 +112,9 @@ const btnBackToBasin = requireEl<HTMLButtonElement>('btnBackToBasin')
 const btnDip = requireEl<HTMLButtonElement>('btnDip')
 const btnReturnEdit = requireEl<HTMLButtonElement>('btnReturnEdit')
 const btnNewCraft = requireEl<HTMLButtonElement>('btnNewCraft')
+const btnSetIcon = requireEl<HTMLButtonElement>('btnSetIcon')
+const btnResetIcon = requireEl<HTMLButtonElement>('btnResetIcon')
+const appIconStatusEl = requireEl<HTMLElement>('appIconStatus')
 const btnSave = requireEl<HTMLButtonElement>('btnSave')
 const miniBasinBtn = requireEl<HTMLButtonElement>('miniBasinBtn')
 const srAnnouncer = requireEl<HTMLElement>('srAnnouncer')
@@ -137,6 +144,24 @@ let guideRafId = 0
 let hoveredDipStyle: DipStyle | null = null
 let waveStart: { x: number; y: number } | null = null
 let dropperPopoverOpen = false
+let isCustomIcon = false
+let refreshOffline: (() => void) | undefined
+
+function updateAppIconStatus(custom = isCustomIcon): void {
+  isCustomIcon = custom
+  appIconStatusEl.textContent = t(state.locale, custom ? 'appIconCustomDesc' : 'appIconDefaultDesc')
+}
+
+function loadWebFontsIfOnline(): void {
+  if (android || !navigator.onLine) return
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap'
+  link.media = 'print'
+  link.onload = () => { link.media = 'all' }
+  link.onerror = () => { link.remove() }
+  document.head.appendChild(link)
+}
 
 const state: AppState = {
   step: 1,
@@ -904,6 +929,8 @@ function applyLocale(): void {
   btnHelp.title = t(loc, 'craftNotes')
   btnClosePopover.setAttribute('aria-label', t(loc, 'closePopover'))
   miniBasinBtn.title = t(loc, 'backToBasin')
+  updateAppIconStatus()
+  refreshOffline?.()
 
   waterHintEl.textContent = modeHint(loc, state.mode)
   updateFanMeta()
@@ -958,8 +985,12 @@ btnNewCraft.addEventListener('click', startNewCraft)
 btnClosePopover.addEventListener('click', () => setDropperPopoverOpen(false))
 
 document.addEventListener('click', (e: MouseEvent) => {
-  if (dropperPopoverOpen && !deskRightEl.contains(e.target as Node)) {
+  const target = e.target as Node
+  if (dropperPopoverOpen && !deskRightEl.contains(target)) {
     setDropperPopoverOpen(false)
+  }
+  if (craftNotes.open && !craftNotes.contains(target)) {
+    craftNotes.open = false
   }
 })
 
@@ -1020,8 +1051,27 @@ btnClearWater.addEventListener('click', () => {
   renderOverlayFrame()
 })
 
+btnSetIcon.addEventListener('click', () => {
+  if (!state.hasDipped || state.isDipping) return
+  const webIcon = renderFanIconDataUrl(fanLayerCanvas, paperGrainCanvas, state, 180, { fillRatio: 0.78 })
+  saveCustomIcon(webIcon, updateAppIconStatus)
+  if (android) {
+    const adaptiveIcon = renderFanIconDataUrl(fanLayerCanvas, paperGrainCanvas, state, 432, { fillRatio: 0.62 })
+    pinAndroidIcon(adaptiveIcon, state.locale)
+  } else if (import.meta.env.MODE === 'pages' && navigator.maxTouchPoints > 0) {
+    showToast(t(state.locale, 'iconUpdatedIos'))
+  } else {
+    showToast(t(state.locale, 'iconUpdatedDesktop'))
+  }
+})
+
+btnResetIcon.addEventListener('click', () => {
+  clearCustomIcon(updateAppIconStatus)
+  showToast(t(state.locale, 'iconResetDone'))
+})
+
 btnSave.addEventListener('click', () => {
-  exportFanPng(fanLayerCanvas, paperGrainCanvas, state)
+  exportFanPng(fanLayerCanvas, paperGrainCanvas, state, state.locale)
   announce(state.locale === 'zh' ? '已开始下载 1536px 高清扇面 PNG' : 'Downloading 1536px PNG')
 })
 
@@ -1165,9 +1215,15 @@ waterCanvas.addEventListener('pointerup', endPointerStroke)
 waterCanvas.addEventListener('pointercancel', endPointerStroke)
 
 document.addEventListener('keydown', (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && dropperPopoverOpen) {
-    setDropperPopoverOpen(false)
-    return
+  if (e.key === 'Escape') {
+    if (craftNotes.open) {
+      craftNotes.open = false
+      return
+    }
+    if (dropperPopoverOpen) {
+      setDropperPopoverOpen(false)
+      return
+    }
   }
   if (!(e.ctrlKey || e.metaKey)) return
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
@@ -1178,7 +1234,45 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
   }
 })
 
+// Build-time helper used by scripts/render-icons.mjs to produce default icons
+// directly from the studio's real WebGL2 marbling + Canvas 2D fan renderer.
+Object.assign(window, {
+  __prepareDefaultIconFan(): void {
+    ops = buildPresetOps('landscape')
+    hasBaseTex = false
+    state.activePreset = 'landscape'
+    state.fanShape = 'round'
+    state.dipStyle = 'sway'
+    state.dipDepth = 100
+    state.seal = '漆韵'
+
+    const shapeId = SHAPE_IDS[state.fanShape]
+    const styleId = STYLE_IDS[state.dipStyle]
+    const sourceOpCount = ops.length
+    pdCtx.clearRect(0, 0, SIZE, SIZE)
+    if (glEngine.available) {
+      glEngine.uploadPrevFan(preDipFanCanvas)
+      glEngine.uploadOps(ops, sourceOpCount)
+      glEngine.renderDipFan(sourceOpCount, false, shapeId, styleId, 1, 1, 4)
+    } else {
+      renderDipFanCPU(sourceOpCount, shapeId, styleId, 1, 1)
+    }
+    state.dipCount = 1
+    state.hasDipped = true
+    renderFan(null)
+  },
+  __captureStudioIcon(size: number, transparentBg = false, fillRatio?: number): string {
+    return renderFanIconDataUrl(fanLayerCanvas, paperGrainCanvas, state, size, {
+      transparentBg,
+      fillRatio
+    })
+  }
+})
+
 // 启动初始化
+loadWebFontsIfOnline()
+applyAppIcon(getSavedCustomIcon(), updateAppIconStatus)
+refreshOffline = import.meta.env.MODE === 'pages' ? setupOffline(() => state.locale) : undefined
 syncHeaderIcons()
 toolRackEl.style.setProperty('--active-pigment', state.pigment.hex)
 applyLocale()
@@ -1186,3 +1280,24 @@ applyPreset('landscape', false)
 renderFan(null)
 updateHistoryButtons()
 setStep(1)
+
+connectAndroid(() => {
+  if (craftNotes.open) {
+    craftNotes.open = false
+    return true
+  }
+  if (dropperPopoverOpen) {
+    setDropperPopoverOpen(false)
+    return true
+  }
+  if (state.isDipping) return true
+  if (state.step === 3 && !state.hasDipped) {
+    setStep(2)
+    return true
+  }
+  if (state.step === 2) {
+    setStep(1)
+    return true
+  }
+  return false
+}, () => state.locale)

@@ -2,7 +2,17 @@
 
 An interactive Chinese lacquer fan (非遗漆扇) studio built with **TypeScript 7**, **Vite 8**, **WebGL2**, **Canvas 2D**, and **Web Audio**.
 
-Live demo: [https://microphilosophy-r.github.io/Lacquer-fan/](https://microphilosophy-r.github.io/Lacquer-fan/)
+[Open the studio · 在线体验](https://microphilosophy-r.github.io/Lacquer-fan/) · [Download the Android APK · 安卓版下载](https://github.com/microphilosophy-R/Lacquer-fan/releases/latest)
+
+## Install on your phone · 手机安装
+
+| Device · 设备 | Installation · 安装方式 |
+| --- | --- |
+| Android 10+ | Download the signed `.apk` from the [latest release](https://github.com/microphilosophy-R/Lacquer-fan/releases/latest) and open it to install. 从[最新版](https://github.com/microphilosophy-R/Lacquer-fan/releases/latest)下载并打开签名版 `.apk` 即可安装。 |
+| iPhone & iPad | Open [the studio](https://microphilosophy-r.github.io/Lacquer-fan/) in Safari and tap **Share → Add to Home Screen**. 用 Safari 打开[大漆浮韵](https://microphilosophy-r.github.io/Lacquer-fan/)，点「分享 → 添加到主屏幕」。 |
+| Android PWA | Open [the studio](https://microphilosophy-r.github.io/Lacquer-fan/) in Chrome and choose **Add to Home screen → Install**. 用 Chrome 打开[大漆浮韵](https://microphilosophy-r.github.io/Lacquer-fan/)，在菜单中选择「添加到主屏幕 → 安装」。 |
+
+For either PWA, launch the new icon while online and wait for **Ready offline**. 首次从主屏幕打开网页版时，请保持联网，直到显示「可离线使用」。
 
 ## Features
 
@@ -43,6 +53,30 @@ Live demo: [https://microphilosophy-r.github.io/Lacquer-fan/](https://microphilo
 └── .github/workflows/pages.yml # Automated test & GitHub Pages deployment
 ```
 
+## Take the studio offline · 离线使用
+
+### App-produced icons · 用自己的漆扇当图标
+
+The default launcher and web icon is rendered directly by the studio's own WebGL2 marbling engine (the **Blue Peaks · 千里江山** preset dipped onto a round fan with the **漆韵** seal). After dipping any fan, tap **Use as Icon / 设为图标** to make *your* finished lacquer fan the app icon—updating the browser favicon and iOS `apple-touch-icon` (for Safari **Share → Add to Home Screen**), or prompting Android to pin your fan as a Home Screen shortcut with zero extra permissions. You can restore the default icon anytime inside Craft Notes.
+
+默认应用图标直接由本工坊的 WebGL2 调漆引擎实染生成（「千里江山」团扇 + 朱文「漆韵」印）。每次浸染完成后，点击「设为图标」即可将你的漆扇作品设为图标：网页与 iOS 会更新标签页图标及 `apple-touch-icon`（在 Safari「分享 → 添加到主屏幕」即可固定），安卓端会唤起系统弹窗将该漆扇固定为桌面快捷图标（零额外权限）。在「工艺说明」内可随时恢复默认图标。
+
+### iPhone & iPad (Safari PWA)
+
+Open [Lacquer Fan](https://microphilosophy-r.github.io/Lacquer-fan/) in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, and tap **Add**. Open the new fan icon while online and wait for **Ready offline** beneath the title. On touch devices, **Save PNG** opens the iOS share sheet so you can save directly to Photos or Files even offline.
+
+用 Safari 打开[大漆浮韵](https://microphilosophy-r.github.io/Lacquer-fan/)，点「分享」→「添加到主屏幕」。如有「作为网页 App 打开」选项，请开启，再点「添加」。首次从主屏幕图标打开时，请保持联网，直到标题下方显示「可离线使用」。在触屏设备上，点「保存高清 PNG」会唤起系统分享菜单，可离线存至相册或文件。
+
+### Single file · 单文件网页版
+
+Run `npm run standalone` and open `output/lacquer_fan.html` in any browser.
+
+### Android · 安卓版
+
+Zero-permission WebView host for Android 10+ (API 29+). Keep Android System WebView up to date. Works fully offline and saves 1536px PNG exports to **Pictures / Lacquer Fan**. See [Building the Android APK](docs/android.md) for SDK setup, signing, and device checks.
+
+适用于 Android 10 及以上版本，零权限、完全离线运行，导出成品保存在「图片 / Lacquer Fan」。详见 [docs/android.md](docs/android.md)。
+
 ## Development
 
 Requires **Node.js 24+** (or Node 22.18+ for native TypeScript stripping in `node --test`).
@@ -55,7 +89,10 @@ npm run dev
 | Command | Purpose |
 | --- | --- |
 | `npm run typecheck` | Strict TypeScript verification (`tsc --noEmit`) |
-| `npm test` | Run geometry, marbling physics, and i18n tests |
+| `npm test` | Run geometry, marbling physics, i18n, and PWA/Android contract tests |
 | `npm run build` | Typecheck and build production bundle to `dist/` |
-| `npm run build:pages` | Build GitHub Pages edition at `/Lacquer-fan/` in `output/pages/` |
+| `npm run build:pages` | Build installable offline PWA at `/Lacquer-fan/` in `output/pages/` |
+| `npm run preview:pages` | Serve `output/pages/` locally at `http://127.0.0.1:4179/Lacquer-fan/` |
 | `npm run standalone` | Pack `dist/` into single-file `output/lacquer_fan.html` |
+| `npm run icons` | Render default app icons (`pwa/icon-*.png`, `public/app-icon.png`, Android foreground PNG) via the WebGL2 engine |
+| `npm run apk` | Build and sign development Android APK in `output/` (requires JDK 21 + Android SDK) |

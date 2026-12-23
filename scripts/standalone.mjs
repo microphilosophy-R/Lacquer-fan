@@ -10,9 +10,10 @@ let html = read('/index.html')
   .replace(/<link rel="stylesheet"[^>]+href="(\/assets\/[^"]+\.css)"[^>]*>/,
     (_, path) => '<style>' + read(path) + '</style>')
   .replaceAll('/seal.svg', dataUrl('/seal.svg', 'image/svg+xml'))
+  .replaceAll('/app-icon.png', dataUrl('/app-icon.png', 'image/png'))
 
-if (html.includes('/assets/')) {
-  throw Error('Unexpected /assets/ reference left in standalone output. Check scripts/standalone.mjs.')
+if (html.includes('/assets/') || html.includes('/app-icon.png')) {
+  throw Error('Unexpected root-relative asset reference left in standalone output. Check scripts/standalone.mjs.')
 }
 
 mkdirSync('output', { recursive: true })

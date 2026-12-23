@@ -1,7 +1,7 @@
 import { DIAG_ANGLE, HALF, SHAPE_IDS, SIZE, type DipStyle, type FanShape, type ToolMode } from './model.ts'
 import { FAN_BOUNDS } from './geometry.ts'
 
-export type HeaderIconName = 'wave' | 'mute' | 'expand' | 'shrink' | 'help' | 'close'
+export type HeaderIconName = 'wave' | 'mute' | 'expand' | 'shrink' | 'help' | 'close' | 'check' | 'save'
 
 const HEADER_ICON_PATHS: Record<HeaderIconName, string> = {
   wave: 'M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4',
@@ -9,7 +9,9 @@ const HEADER_ICON_PATHS: Record<HeaderIconName, string> = {
   expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
   shrink: 'M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4',
   help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9.5 9.25a2.55 2.55 0 1 1 4.1 2.05Q12 12.3 12 13.6M12 16.7h.01',
-  close: 'M5 5l14 14M19 5 5 19'
+  close: 'M5 5l14 14M19 5 5 19',
+  check: 'M5 13l4 4L19 7',
+  save: 'M12 4v11m-4-4 4 4 4-4M5 19h14'
 }
 
 export function headerIcon(name: HeaderIconName): string {
